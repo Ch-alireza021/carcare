@@ -1,4 +1,17 @@
 {
+  "notifications": {
+    "empty": "No active reminders.",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "service": "Service",
+    "document": "Document",
+    "part": "Part replacement",
+    "date": "Due on {date}",
+    "mileage": "Due at {count} km",
+    "markRead": "Mark as read",
+    "read": "Read",
+    "couldNotRead": "Could not update the notification. Try again."
+  },
   "expenses": {
     "add": "Add expense",
     "edit": "Edit expense",
@@ -187,6 +200,10 @@
     "settings": "Settings"
   },
   "ui": {
+    "notificationPreferences": "Notification preferences",
+    "notifyService": "Service reminders",
+    "notifyDocuments": "Insurance and inspection reminders",
+    "notifyParts": "Part replacement reminders",
     "chooseVehicle": "Choose a vehicle",
     "vehicleActivity": "Vehicle activity",
     "noVehicleActivity": "No vehicle activity yet.",

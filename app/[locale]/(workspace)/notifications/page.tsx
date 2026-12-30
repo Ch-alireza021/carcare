@@ -1,0 +1,21 @@
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { PageHeading } from "@/components/page-heading";
+import { getCurrentUser } from "@/features/auth/server/session";
+import { NotificationInbox } from "@/features/notifications/inbox";
+import { Link } from "@/i18n/navigation";
+
+export default async function NotificationsPage({ params }: PageProps<"/[locale]/notifications">) {
+  const { locale } = await params;
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${locale}/login`);
+
+  const nav = await getTranslations("nav");
+  return (
+    <div className="space-y-5">
+      <PageHeading>{nav("notifications")}</PageHeading>
+      <Link href="/settings" className="inline-flex min-h-11 items-center text-sm underline">{nav("settings")}</Link>
+      <NotificationInbox userId={user.id} />
+    </div>
+  );
+}
