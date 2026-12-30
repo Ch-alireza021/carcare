@@ -39,10 +39,38 @@ export const userSettings = pgTable("user_settings", {
   locale: text().notNull().default("fa"),
   calendar: text().notNull().default("jalali"),
   currencyDisplay: text().notNull().default("toman"),
+  notifyService: boolean().notNull().default(true),
+  notifyDocuments: boolean().notNull().default(true),
+  notifyParts: boolean().notNull().default(true),
   ...timestamps(),
 }, (table) => [
   index().on(table.userId),
   unique().on(table.userId),
+]);
+
+export const notifications = pgTable("notifications", {
+  id: uuid().defaultRandom().primaryKey(),
+  userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: uuid().notNull(),
+  source: text().$type<"service" | "document" | "part">().notNull(),
+  sourceId: uuid().notNull(),
+  labelEn: text().notNull(),
+  labelFa: text().notNull(),
+  status: text().$type<"upcoming" | "overdue">().notNull(),
+  dueOn: date(),
+  dueMileage: integer(),
+  readAt: timestamp({ withTimezone: true }),
+  ...timestamps(),
+}, (table) => [
+  unique().on(table.userId, table.source, table.sourceId),
+  foreignKey({
+    name: "notifications_vehicle_owner_fk",
+    columns: [table.userId, table.vehicleId],
+    foreignColumns: [vehicles.userId, vehicles.id],
+  }).onDelete("cascade"),
+  index().on(table.userId, table.readAt),
+  check("notifications_source_valid", sql`${table.source} in ('service', 'document', 'part')`),
+  check("notifications_status_valid", sql`${table.status} in ('upcoming', 'overdue')`),
 ]);
 
 export const sessions = pgTable("sessions", {

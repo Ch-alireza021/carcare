@@ -1,4 +1,17 @@
 {
+  "notifications": {
+    "empty": "یادآور فعالی وجود ندارد.",
+    "upcoming": "نزدیک",
+    "overdue": "معوق",
+    "service": "سرویس",
+    "document": "مدرک",
+    "part": "تعویض قطعه",
+    "date": "سررسید در {date}",
+    "mileage": "سررسید در کیلومتر {count}",
+    "markRead": "علامت‌گذاری به‌عنوان خوانده‌شده",
+    "read": "خوانده‌شده",
+    "couldNotRead": "وضعیت اعلان تغییر نکرد. دوباره تلاش کنید."
+  },
   "expenses": {
     "add": "افزودن هزینه",
     "edit": "ویرایش هزینه",
@@ -187,6 +200,10 @@
     "settings": "تنظیمات"
   },
   "ui": {
+    "notificationPreferences": "تنظیمات اعلان",
+    "notifyService": "یادآور سرویس",
+    "notifyDocuments": "یادآور بیمه و معاینه فنی",
+    "notifyParts": "یادآور تعویض قطعه",
     "chooseVehicle": "یک خودرو انتخاب کنید",
     "vehicleActivity": "فعالیت‌های خودرو",
     "noVehicleActivity": "هنوز فعالیتی برای خودرو ثبت نشده است.",
