@@ -10,8 +10,8 @@ export function AppShell({ children, signedIn }: { children: ReactNode; signedIn
   const ui = useTranslations("ui");
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="hidden bg-[var(--graphite)] p-6 text-white lg:block">
+    <div className="min-h-dvh md:grid md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="hidden bg-[var(--graphite)] p-4 text-white md:block lg:p-6">
         <Link href="/" className="text-xl font-bold text-[var(--accent)]">CarCare</Link>
         <nav aria-label={ui("menu")} className="mt-8 grid gap-1">
           {sections.map((section) => (
@@ -23,17 +23,17 @@ export function AppShell({ children, signedIn }: { children: ReactNode; signedIn
       </aside>
 
       <div className="min-w-0">
-        <header className="flex items-center justify-between gap-3 bg-[var(--graphite)] px-4 py-4 text-white sm:px-8">
-          <Link href="/" className="text-lg font-bold text-[var(--accent)] lg:invisible">CarCare</Link>
-          <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 bg-[var(--graphite)] px-4 py-4 text-white sm:px-6 lg:px-8">
+          <Link href="/" className="text-lg font-bold text-[var(--accent)] md:invisible">CarCare</Link>
+          <div className="flex flex-wrap items-center gap-3">
             {signedIn ? <LogoutButton /> : <Link href="/login" className="text-sm">{ui("login")}</Link>}
             <LanguageSwitch />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-8 lg:pb-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8 lg:px-8">{children}</main>
       </div>
 
-      <nav aria-label={ui("menu")} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={ui("menu")} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {sections.slice(0, 3).map((section) => (
           <Link key={section} href={sectionPath(section)} className="px-1 py-4 text-center text-sm font-medium hover:bg-orange-50">
             {nav(section)}
