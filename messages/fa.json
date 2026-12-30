@@ -14,9 +14,18 @@
     "settings": "تنظیمات"
   },
   "ui": {
+    "recentRepairs": "تعمیرات اخیر",
+    "noRepairs": "هنوز تعمیری ثبت نشده است.",
     "vehiclePhoto": "عکس خودرو",
     "uploadPhoto": "بارگذاری عکس",
     "invalidPhoto": "عکس PNG، JPEG یا WebP تا ۳ مگابایت انتخاب کنید.",
+    "upcoming": "سرویس‌های پیش رو",
+    "overdue": "سرویس‌های عقب‌افتاده",
+    "expiringDocuments": "مدارک نیازمند تمدید",
+    "favoriteMechanics": "مکانیک‌های محبوب",
+    "monthlyExpenses": "هزینه‌های ماهانه",
+    "noExpenses": "در شش ماه اخیر هزینه‌ای ثبت نشده است.",
+    "km": "کیلومتر",
     "make": "سازنده",
     "model": "مدل",
     "modelYear": "سال ساخت میلادی",
