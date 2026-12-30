@@ -14,6 +14,11 @@
     "settings": "تنظیمات"
   },
   "ui": {
+    "newMileage": "کیلومتر جدید خودرو",
+    "recordMileage": "ثبت کیلومتر",
+    "mileageHistory": "تاریخچهٔ کیلومتر",
+    "notIncreasing": "عدد جدید باید از کیلومتر فعلی بیشتر باشد.",
+    "noMileage": "هنوز کیلومتری ثبت نشده است.",
     "recentRepairs": "تعمیرات اخیر",
     "noRepairs": "هنوز تعمیری ثبت نشده است.",
     "vehiclePhoto": "عکس خودرو",

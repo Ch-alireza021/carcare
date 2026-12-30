@@ -24,6 +24,16 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   await expect(page.getByText("34,000", { exact: true })).toBeVisible();
   const path = new URL(page.url()).pathname;
   const id = path.split("/").at(-1);
+  await page.getByLabel("New odometer reading (km)").fill("34125");
+  await page.getByRole("button", { name: "Record odometer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  const history = page.locator("#odometer");
+  await expect(history.getByText("34,125 km", { exact: true })).toBeVisible();
+  await expect(history.getByText("34,000 km", { exact: true })).toBeVisible();
+  const origin = new URL(page.url()).origin;
+  expect((await page.request.post(`/api/vehicles/${id}/odometer`, {
+    headers: { origin }, data: { mileage: 34000 },
+  })).status()).toBe(409);
   await page.getByRole("link", { name: "Edit vehicle" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Updated roadster");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -40,7 +50,10 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
     await expect(otherPage.getByText("You have no vehicles yet.")).toBeVisible();
     expect((await otherPage.goto(path))?.status()).toBe(404);
     expect((await other.request.get(`/api/vehicles/${id}`)).status()).toBe(404);
-    const headers = { origin: new URL(page.url()).origin };
+    const headers = { origin };
+    expect((await other.request.post(`/api/vehicles/${id}/odometer`, {
+      headers, data: { mileage: 35000 },
+    })).status()).toBe(404);
     expect((await other.request.get(`/api/vehicles/${id}/photo`)).status()).toBe(404);
     expect((await other.request.put(`/api/vehicles/${id}/photo`, { headers, data: "test" })).status()).toBe(404);
     expect((await other.request.patch(`/api/vehicles/${id}`, {
