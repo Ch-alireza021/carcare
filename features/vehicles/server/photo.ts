@@ -12,7 +12,7 @@ export function photoStorageEnabled() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN));
 }
 
-export async function readPhotoInput(request: Request) {
+export async function readPhotoInput(request: Request, allowPdf = false) {
   const reader = request.body?.getReader();
   if (!reader) return null;
   let length = 0;
@@ -32,6 +32,9 @@ export async function readPhotoInput(request: Request) {
     reader.releaseLock();
   }
   const bytes = Buffer.concat(parts, length);
+  if (allowPdf && bytes.toString("ascii", 0, 5) === "%PDF-") {
+    return { bytes, type: "application/pdf", extension: "pdf" };
+  }
   if (bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") {
     return { bytes, type: "image/png", extension: "png" };
   }

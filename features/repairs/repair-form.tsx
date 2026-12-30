@@ -1,0 +1,106 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { repairSchema, repairStatuses, type RepairValues } from "./validation";
+
+const inputClass = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
+
+export function RepairForm({ vehicleId, today, repair }: {
+  vehicleId: string; today: string; repair?: RepairValues & { id: string };
+}) {
+  const t = useTranslations("repairs");
+  const ui = useTranslations("ui");
+  const router = useRouter();
+  const [status, setStatus] = useState<RepairValues["status"]>(repair?.status ?? "new");
+  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const path = `/api/vehicles/${vehicleId}/repairs${repair ? `/${repair.id}` : ""}`;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const input = repairSchema.safeParse({
+      ...values,
+      completedOn: values.completedOn || null,
+      amountRials: values.amountRials || null,
+    });
+    if (!input.success) {
+      setFeedback("invalid");
+      return;
+    }
+    setFeedback("saving");
+
+    try {
+      const response = await fetch(path, {
+        method: repair ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(input.data),
+      });
+      if (!response.ok) {
+        setFeedback(response.status === 400 ? "invalid" : "failed");
+        return;
+      }
+      if (!repair) {
+        form.reset();
+        setStatus("new");
+      }
+      setFeedback("saved");
+      router.refresh();
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(t("confirmDelete"))) return;
+    setFeedback("saving");
+    try {
+      const response = await fetch(path, { method: "DELETE" });
+      if (!response.ok) throw new Error("Delete failed");
+      router.refresh();
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  return (
+    <form className="space-y-4" aria-label={t(repair ? "edit" : "add")} onSubmit={submit}>
+      <label className="block text-sm">{t("title")}
+        <input name="title" defaultValue={repair?.title} maxLength={120} required className={inputClass} />
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm">{t("status")}
+          <select name="status" value={status} onChange={(event) => {
+            const nextStatus = repairStatuses.find((value) => value === event.target.value);
+            if (nextStatus) setStatus(nextStatus);
+          }} className={inputClass}>
+            {repairStatuses.map((value) => <option key={value} value={value}>{t(value)}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm">{t("openedOn")}
+          <input name="openedOn" type="date" defaultValue={repair?.openedOn ?? today} required className={inputClass} />
+        </label>
+        {status === "completed" && <label className="block text-sm">{t("completedOn")}
+          <input name="completedOn" type="date" defaultValue={repair?.completedOn ?? today} required className={inputClass} />
+        </label>}
+        <label className="block text-sm">{t("cost")}
+          <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
+            defaultValue={repair?.amountRials ?? ""} className={inputClass} />
+        </label>
+      </div>
+      <label className="block text-sm">{t("description")}
+        <textarea name="description" rows={3} maxLength={2000} defaultValue={repair?.description} className={inputClass} />
+      </label>
+      <div className="flex flex-wrap gap-3">
+        <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
+          {ui(feedback === "saving" ? "saving" : "save")}
+        </button>
+        {repair && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
+      </div>
+      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
+      {feedback && feedback !== "saving" && feedback !== "saved" && <p role="alert">{ui(feedback)}</p>}
+    </form>
+  );
+}

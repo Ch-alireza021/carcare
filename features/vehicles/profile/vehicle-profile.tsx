@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
 import { getCurrentUser } from "@/features/auth/server/session";
+import { VehicleRepairs } from "@/features/repairs/vehicle-repairs";
 import { Link } from "@/i18n/navigation";
 import { OdometerHistory } from "../odometer-history";
 import { readVehicle } from "../server/vehicles";
@@ -28,7 +29,8 @@ export async function VehicleProfile({ id, locale, section }: {
       <ProfileNavigation id={id} active={section} />
       {section === "overview" && <VehicleOverview vehicle={vehicle} />}
       {section === "odometer" && <OdometerHistory userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />}
-      {section !== "overview" && section !== "odometer" && (
+      {section === "repairs" && <VehicleRepairs userId={user.id} vehicleId={id} />}
+      {section !== "overview" && section !== "odometer" && section !== "repairs" && (
         <section className="space-y-2 rounded-xl bg-white p-5">
           <h2 className="font-bold">{nav(section)}</h2>
           <p className="text-sm text-slate-600">{t("pending")}</p>
