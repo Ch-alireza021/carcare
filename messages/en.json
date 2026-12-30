@@ -1,4 +1,22 @@
 {
+  "mechanicMap": {
+    "canvas": "Map of saved mechanics",
+    "mapUnavailable": "The map could not load. The saved locations are listed below.",
+    "specialty": "Filter by specialty",
+    "all": "All specialties",
+    "distance": "Distance from me",
+    "anyDistance": "Any distance",
+    "km": "{value} km",
+    "locate": "Use my location",
+    "locating": "Finding location…",
+    "locationFailed": "Location is unavailable. You can still filter saved mechanics by specialty.",
+    "savedLocations": "Saved locations",
+    "noMatches": "No mechanics match these filters.",
+    "empty": "Add a mechanic with coordinates to see it here.",
+    "directory": "Open mechanic directory",
+    "directions": "Directions",
+    "open": "Open on map"
+  },
   "mechanics": {
     "add": "Add mechanic",
     "edit": "Edit mechanic",
