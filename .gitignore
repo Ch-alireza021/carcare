@@ -32,6 +32,9 @@ Thumbs.db
 coverage/
 .nyc_output/
 
+# local architecture graph
+graphify-out/
+
 # prisma
 prisma/*.db
 prisma/*.db-journal

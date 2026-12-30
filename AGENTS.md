@@ -22,3 +22,8 @@ Follow [CarCare-PLAN.md](CarCare-PLAN.md) for phase scope, acceptance criteria, 
 
 - Use a separate branch per feature and make small, meaningful commits. Merge with `--no-ff` and retain feature branches.
 - Run the available lint, type-check, build, and relevant test commands for the change. Verify the affected behavior through its normal entry point.
+
+## Development skills
+
+- Use UI UX Pro Max when designing or reviewing user-facing changes. Apply relevant accessibility and mobile guidance alongside CarCare's Persian RTL and English LTR requirements.
+- Use the local Graphify code graph to trace dependencies across features when it helps. Refresh it with `graphify update .` after relevant structural changes.
