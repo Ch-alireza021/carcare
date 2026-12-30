@@ -15,6 +15,13 @@ test("daily reminders stay private, avoid duplicates and respect preferences", a
     headers, data: { name: "Test belt replacement", brand: "", partNumber: "", notes: "",
       installedOn: null, replacementOn: null, replacementMileage: 10300, repairOrderId: null },
   })).status()).toBe(201);
+  await page.goto(`/en/vehicles/${vehicle}/maintenance`);
+  await page.getByText("Log service", { exact: true }).click();
+  const serviceType = await page.getByRole("option", { name: "Engine oil", exact: true }).getAttribute("value");
+  expect((await page.request.post(`${api}/maintenance`, {
+    headers, data: { typeId: serviceType, performedOn: "2020-01-01", mileage: 10000,
+      intervalDays: 30, intervalKm: null, scheduleMode: "set", notes: "" },
+  })).status()).toBe(201);
 
   const cron = "/api/cron/notifications";
   expect((await page.request.get(cron)).status()).toBe(401);
@@ -27,6 +34,7 @@ test("daily reminders stay private, avoid duplicates and respect preferences", a
   const renewal = page.getByRole("listitem").filter({ hasText: "Test insurance renewal" });
   await expect(renewal.getByText("Overdue", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Test belt replacement" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Engine oil" })).toHaveCount(1);
   const read = page.waitForResponse((response) =>
     response.url().includes("/api/notifications/") && response.request().method() === "PATCH");
   await renewal.getByRole("button", { name: "Mark as read" }).click();
