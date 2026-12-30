@@ -2,7 +2,6 @@ import { Gauge, Pencil } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { DeleteVehicleButton } from "../delete-vehicle-button";
-import { photoStorageEnabled } from "../server/photo";
 import type { readVehicle } from "../server/vehicles";
 import { VehicleCover } from "../vehicle-cover";
 import { VehiclePhotoForm } from "../vehicle-photo-form";
@@ -11,7 +10,6 @@ type Vehicle = NonNullable<Awaited<ReturnType<typeof readVehicle>>>;
 
 export async function VehicleOverview({ vehicle, allowFiles }: { vehicle: Vehicle; allowFiles: boolean }) {
   const [t, format] = await Promise.all([getTranslations("ui"), getFormatter()]);
-  const canUpload = allowFiles && photoStorageEnabled();
   const details = {
     make: vehicle.make,
     model: vehicle.model,
@@ -23,7 +21,7 @@ export async function VehicleOverview({ vehicle, allowFiles }: { vehicle: Vehicl
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <section className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="text-lg font-bold">{t("vehiclePhoto")}</h2>
-        {canUpload ? <VehiclePhotoForm id={vehicle.id} photoKey={vehicle.photoKey} /> :
+        {allowFiles ? <VehiclePhotoForm id={vehicle.id} photoKey={vehicle.photoKey} /> :
           <div className="overflow-hidden rounded-xl"><VehicleCover {...vehicle} priority /></div>}
       </section>
       <section className="min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">

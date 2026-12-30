@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, date, doublePrecision, foreignKey, index, integer,
+  bigint, boolean, check, customType, date, doublePrecision, foreignKey, index, integer,
   pgEnum, pgTable, text, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 function timestamps() {
   return {
@@ -109,6 +111,13 @@ export const vehicles = pgTable("vehicles", {
   unique().on(table.userId, table.id),
   check("vehicles_mileage_nonnegative", sql`${table.currentMileage} >= 0`),
 ]);
+
+export const vehiclePhotos = pgTable("vehicle_photos", {
+  vehicleId: uuid().primaryKey().references(() => vehicles.id, { onDelete: "cascade" }),
+  key: text().notNull(),
+  contentType: text().notNull(),
+  bytes: bytea().notNull(),
+});
 
 export const vehicleSpecs = pgTable("vehicle_specs", {
   id: uuid().defaultRandom().primaryKey(),

@@ -18,7 +18,7 @@ test("register, save private settings, sign out, and sign in", async ({ page }) 
   await page.getByLabel("Calendar").selectOption("jalali");
   await page.getByLabel("Currency display").selectOption("rial");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await page.reload();
   await expect(page.getByLabel("Currency display")).toHaveValue("rial");
 

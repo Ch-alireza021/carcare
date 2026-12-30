@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Camera, CarFront, ClipboardList, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { maximumMileage } from "./validation";
 import { VehicleIdentityFields } from "./vehicle-identity-fields";
@@ -24,6 +25,7 @@ const vehicleInput = "mt-2 block min-h-12 w-full rounded-xl border border-slate-
 export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; canUploadPhoto: boolean }) {
   const t = useTranslations("ui");
   const router = useRouter();
+  const notify = useActionToast();
   const [file, setFile] = useState<File | null>(null);
   const [savedId, setSavedId] = useState<string>();
   const [status, setStatus] = useState<"saving" | "failed" | "invalid" | "invalidPhoto" | "photoUploadFailed">();
@@ -39,6 +41,7 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
     const values = Object.fromEntries(new FormData(event.currentTarget));
     let id = savedId;
     setStatus("saving");
+    notify("saving");
     try {
       if (!id) {
         const response = await fetch(vehicle ? `/api/vehicles/${vehicle.id}` : "/api/vehicles", {
@@ -51,7 +54,9 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
           }),
         });
         if (!response.ok) {
-          setStatus(response.status === 400 ? "invalid" : "failed");
+          const error = response.status === 400 ? "invalid" : "failed";
+          setStatus(error);
+          notify("failed", t(error));
           return;
         }
         id = ((await response.json()) as { id: string }).id;
@@ -61,12 +66,15 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
         const error = await uploadVehiclePhoto(id, file);
         if (error) {
           setStatus(error);
+          notify("failed", t(error === "photoUploadFailed" ? "photoSaveIncomplete" : error));
           return;
         }
       }
+      notify("saved");
       openVehicle(id);
     } catch {
       setStatus(id ? "photoUploadFailed" : "failed");
+      notify("failed", t(id ? "photoSaveIncomplete" : "failed"));
     }
   }
 

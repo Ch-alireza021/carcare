@@ -14,6 +14,7 @@ test("vehicle documents show expiration and protect document files", async ({ pa
   const pending = page.waitForResponse((response) =>
     response.url().endsWith(endpoint) && response.request().method() === "POST");
   await add.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   const created = await pending;
   expect(created.status()).toBe(201);
   const { id } = await created.json() as { id: string };
@@ -23,7 +24,11 @@ test("vehicle documents show expiration and protect document files", async ({ pa
   const edit = card.getByRole("form", { name: "Edit document" });
   await edit.getByLabel("Expiration date").fill("2090-01-01");
   await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(card.getByText(/2090/)).toBeVisible();
+  await page.reload();
+  await expect(card.getByText(/2090/)).toBeVisible();
+  await card.getByText("Edit document", { exact: true }).click();
   await expect(card.getByText("Expired", { exact: true })).toHaveCount(0);
 
   const other = await browser.newContext({ baseURL });
@@ -36,5 +41,8 @@ test("vehicle documents show expiration and protect document files", async ({ pa
   }
   page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Delete document" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Deleted");
+  await expect(page.getByText("No documents recorded for this vehicle.")).toBeVisible();
+  await page.reload();
   await expect(page.getByText("No documents recorded for this vehicle.")).toBeVisible();
 });

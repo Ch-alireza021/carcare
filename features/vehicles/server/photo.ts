@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { del, get, put } from "@vercel/blob";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDatabase } from "@/server/db";
-import { vehicles } from "@/server/db/schema";
+import { vehiclePhotos, vehicles } from "@/server/db/schema";
 import { activeVehicles } from "./vehicles";
 
 const maxPhotoBytes = 3 * 1024 * 1024;
@@ -49,8 +49,19 @@ export async function readPhotoInput(request: Request, allowPdf = false) {
 
 type Photo = NonNullable<Awaited<ReturnType<typeof readPhotoInput>>>;
 
-export function getVehiclePhoto(key: string) {
-  return get(key, { access: "private" });
+function databasePhoto(key: string | null) {
+  return key?.startsWith("db/") ?? false;
+}
+
+export async function getVehiclePhoto(id: string, key: string) {
+  if (databasePhoto(key)) {
+    const [photo] = await getDatabase().select().from(vehiclePhotos)
+      .where(and(eq(vehiclePhotos.vehicleId, id), eq(vehiclePhotos.key, key)));
+    return photo ? { body: Uint8Array.from(photo.bytes), contentType: photo.contentType } : null;
+  }
+  if (!photoStorageEnabled()) return "storageUnavailable" as const;
+  const photo = await get(key, { access: "private" });
+  return photo?.statusCode === 200 ? { body: photo.stream, contentType: photo.blob.contentType } : null;
 }
 
 async function cleanPhoto(key: string) {
@@ -62,22 +73,34 @@ async function cleanPhoto(key: string) {
 }
 
 export async function replaceVehiclePhoto(userId: string, id: string, previous: string | null, photo: Photo) {
-  const key = `vehicles/${userId}/${id}/${randomUUID()}.${photo.extension}`;
-  await put(key, photo.bytes, { access: "private", contentType: photo.type });
+  const useBlob = photoStorageEnabled();
+  const filename = `${randomUUID()}.${photo.extension}`;
+  const key = useBlob ? `vehicles/${userId}/${id}/${filename}` : `db/${filename}`;
+  if (useBlob) await put(key, photo.bytes, { access: "private", contentType: photo.type });
 
+  let saved: boolean;
   try {
-    const [updated] = await getDatabase().update(vehicles).set({ photoKey: key })
-      .where(and(activeVehicles(userId), eq(vehicles.id, id),
-        previous ? eq(vehicles.photoKey, previous) : isNull(vehicles.photoKey)))
-      .returning({ id: vehicles.id });
-    if (!updated) {
-      await cleanPhoto(key);
-      return false;
-    }
+    saved = await getDatabase().transaction(async (transaction) => {
+      const [updated] = await transaction.update(vehicles).set({ photoKey: key })
+        .where(and(activeVehicles(userId), eq(vehicles.id, id),
+          previous ? eq(vehicles.photoKey, previous) : isNull(vehicles.photoKey)))
+        .returning({ id: vehicles.id });
+      if (!updated) return false;
+
+      if (!useBlob) {
+        const values = { key, contentType: photo.type, bytes: photo.bytes };
+        await transaction.insert(vehiclePhotos).values({ vehicleId: id, ...values })
+          .onConflictDoUpdate({ target: vehiclePhotos.vehicleId, set: values });
+      } else if (databasePhoto(previous)) {
+        await transaction.delete(vehiclePhotos).where(eq(vehiclePhotos.vehicleId, id));
+      }
+      return true;
+    });
   } catch (error) {
-    await cleanPhoto(key);
+    if (useBlob) await cleanPhoto(key);
     throw error;
   }
-  if (previous) await cleanPhoto(previous);
-  return true;
+  if (useBlob && !saved) await cleanPhoto(key);
+  if (useBlob && saved && previous && !databasePhoto(previous)) await cleanPhoto(previous);
+  return saved;
 }

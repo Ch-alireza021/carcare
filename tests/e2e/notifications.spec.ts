@@ -40,6 +40,9 @@ test("daily reminders stay private, avoid duplicates and respect preferences", a
   await renewal.getByRole("button", { name: "Mark as read" }).click();
   const marked = await read;
   expect(marked.status()).toBe(204);
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
+  await expect(renewal.getByText("Read", { exact: true })).toBeVisible();
+  await page.reload();
   await expect(renewal.getByText("Read", { exact: true })).toBeVisible();
 
   const other = await browser.newContext({ baseURL });
@@ -56,7 +59,7 @@ test("daily reminders stay private, avoid duplicates and respect preferences", a
   await page.goto("/en/settings");
   await page.getByLabel("Part replacement reminders").uncheck();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await page.goto("/en/notifications");
   await expect(page.getByRole("heading", { name: "Test belt replacement" })).toHaveCount(0);
   await expect(renewal.getByText("Read", { exact: true })).toBeVisible();

@@ -17,6 +17,7 @@ test("service due dates and mileage reminders follow service history", async ({ 
   await form.getByLabel("Repeat after (days)").fill("15");
   await form.getByLabel("Repeat after (km)").fill("300");
   await form.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(reminders.getByText("Due at 10,300 km")).toBeVisible();
   await expect(reminders.getByText(/^Due on /)).toBeVisible();
   await expect(reminders.getByText("Upcoming", { exact: true })).toBeVisible();
@@ -47,11 +48,18 @@ test("service due dates and mileage reminders follow service history", async ({ 
   const edit = history.getByRole("form", { name: "Edit service" });
   await edit.getByLabel("Service odometer (km)").fill("10300");
   await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(reminders.getByText("Due at 10,600 km")).toBeVisible();
+  await page.reload();
+  await expect(reminders.getByText("Due at 10,600 km")).toBeVisible();
+  await history.getByText("Edit service", { exact: true }).click();
   await expect(reminders.getByText("Upcoming", { exact: true })).toBeVisible();
 
   page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Delete service" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Deleted");
   await expect(reminders.getByText("No active reminders.")).toBeVisible();
+  await expect(history.getByText("No service records yet.")).toBeVisible();
+  await page.reload();
   await expect(history.getByText("No service records yet.")).toBeVisible();
 });

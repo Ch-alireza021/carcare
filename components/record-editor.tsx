@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 
 export const recordInputClass = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
@@ -17,7 +18,8 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
 }) {
   const t = useTranslations("ui");
   const router = useRouter();
-  const [status, setStatus] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const notify = useActionToast();
+  const [status, setStatus] = useState<"saving" | "invalid" | "failed">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,6 +30,7 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
       return;
     }
     setStatus("saving");
+    notify("saving");
     try {
       const result = await fetch(endpoint, {
         method: existing ? "PATCH" : "POST",
@@ -36,24 +39,30 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
       });
       if (!result.ok) {
         setStatus(result.status === 400 ? "invalid" : "failed");
+        notify("failed", t(result.status === 400 ? "invalid" : "failed"));
         return;
       }
       if (!existing) form.reset();
-      setStatus("saved");
+      setStatus(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setStatus("failed");
+      notify("failed");
     }
   }
 
   async function remove() {
     if (!window.confirm(confirmation)) return;
     setStatus("saving");
+    notify("saving");
     try {
       if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      notify("deleted");
       router.refresh();
     } catch {
       setStatus("failed");
+      notify("failed");
     }
   }
 
@@ -66,7 +75,6 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
         </button>
         {existing && <button type="button" disabled={status === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{deleteLabel}</button>}
       </div>
-      {status === "saved" && <p role="status">{t(status)}</p>}
       {(status === "invalid" || status === "failed") && <p role="alert">{t(status)}</p>}
     </form>
   );

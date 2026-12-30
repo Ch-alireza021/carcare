@@ -2,13 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 
 export function DocumentUpload({ endpoint }: { endpoint: string }) {
   const t = useTranslations("documents");
   const ui = useTranslations("ui");
   const router = useRouter();
-  const [status, setStatus] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const notify = useActionToast();
+  const [status, setStatus] = useState<"saving" | "invalid" | "failed">();
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,17 +21,21 @@ export function DocumentUpload({ endpoint }: { endpoint: string }) {
       return;
     }
     setStatus("saving");
+    notify("saving");
     try {
       const response = await fetch(endpoint, { method: "PUT", body: file });
       if (!response.ok) {
         setStatus(response.status === 400 ? "invalid" : "failed");
+        notify("failed", response.status === 400 ? t("invalidFile") : ui("failed"));
         return;
       }
       form.reset();
-      setStatus("saved");
+      setStatus(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setStatus("failed");
+      notify("failed");
     }
   }
 
@@ -41,7 +47,6 @@ export function DocumentUpload({ endpoint }: { endpoint: string }) {
       <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">
         {status === "saving" ? ui("saving") : t("upload")}
       </button>
-      {status === "saved" && <p role="status">{ui("saved")}</p>}
       {(status === "invalid" || status === "failed") && <p role="alert">{status === "invalid" ? t("invalidFile") : ui(status)}</p>}
     </form>
   );

@@ -2,19 +2,22 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 import { maximumMileage } from "./validation";
 
 export function OdometerForm({ id, currentMileage }: { id: string; currentMileage: number }) {
   const t = useTranslations("ui");
   const router = useRouter();
-  const [status, setStatus] = useState<"saving" | "saved" | "notIncreasing" | "failed">();
+  const notify = useActionToast();
+  const [status, setStatus] = useState<"saving" | "notIncreasing" | "failed">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const mileage = Number(new FormData(form).get("mileage"));
     setStatus("saving");
+    notify("saving");
     try {
       const response = await fetch(`/api/vehicles/${id}/odometer`, {
         method: "POST",
@@ -22,15 +25,19 @@ export function OdometerForm({ id, currentMileage }: { id: string; currentMileag
         body: JSON.stringify({ mileage }),
       });
       if (!response.ok) {
-        setStatus(response.status === 409 ? "notIncreasing" : "failed");
+        const message = response.status === 409 ? "notIncreasing" : "failed";
+        setStatus(message);
+        notify("failed", t(message));
         return;
       }
 
       form.reset();
-      setStatus("saved");
+      setStatus(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setStatus("failed");
+      notify("failed");
     }
   }
 
@@ -48,7 +55,6 @@ export function OdometerForm({ id, currentMileage }: { id: string; currentMileag
           {t(status === "saving" ? "saving" : "recordMileage")}
         </button>
       </div>
-      {status === "saved" && <p role="status" className="text-sm text-green-800">{t(status)}</p>}
       {(status === "notIncreasing" || status === "failed") && <p role="alert" className="text-sm text-red-800">{t(status)}</p>}
     </form>
   );

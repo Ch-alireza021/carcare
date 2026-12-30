@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 import { mechanicSchema, type MechanicValues } from "./validation";
 import type { MapSettings } from "./map/map-canvas";
@@ -20,7 +21,8 @@ export function MechanicForm({ catalog, mechanic, map }: {
   const t = useTranslations("mechanics");
   const ui = useTranslations("ui");
   const router = useRouter();
-  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const notify = useActionToast();
+  const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const [showMap, setShowMap] = useState(false);
   const [latitude, setLatitude] = useState(mechanic?.location?.latitude?.toString() ?? "");
   const [longitude, setLongitude] = useState(mechanic?.location?.longitude?.toString() ?? "");
@@ -53,6 +55,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
       return;
     }
     setFeedback("saving");
+    notify("saving");
 
     try {
       const response = await fetch(endpoint, {
@@ -62,6 +65,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
       });
       if (!response.ok) {
         setFeedback(response.status === 400 ? "invalid" : "failed");
+        notify("failed", t(response.status === 400 ? "invalid" : "failed"));
         return;
       }
       if (!mechanic) {
@@ -71,21 +75,26 @@ export function MechanicForm({ catalog, mechanic, map }: {
         change("");
         setShowMap(false);
       }
-      setFeedback("saved");
+      setFeedback(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   async function remove() {
     if (!window.confirm(t("confirmDelete"))) return;
     setFeedback("saving");
+    notify("saving");
     try {
       if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      notify("deleted");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
@@ -154,7 +163,6 @@ export function MechanicForm({ catalog, mechanic, map }: {
         </button>
         {mechanic && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
-      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
       {(feedback === "invalid" || feedback === "failed") && <p role="alert">{t(feedback)}</p>}
     </form>
   );

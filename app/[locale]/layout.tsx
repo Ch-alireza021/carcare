@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ActionToastProvider } from "@/components/action-toast";
 import { routing } from "@/i18n/routing";
 import { RegisterWorker } from "@/features/pwa/register-worker";
 import { siteName } from "@/features/navigation/site-name";
@@ -33,7 +34,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider><ActionToastProvider>{children}</ActionToastProvider></NextIntlClientProvider>
         <RegisterWorker />
       </body>
     </html>

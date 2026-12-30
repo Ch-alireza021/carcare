@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 import { maximumMileage } from "@/features/vehicles/validation";
 import { maintenanceSchema } from "./validation";
@@ -16,8 +17,9 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
   const t = useTranslations("maintenance");
   const ui = useTranslations("ui");
   const router = useRouter();
+  const notify = useActionToast();
   const [mode, setMode] = useState<(typeof modes)[number]>("keep");
-  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const path = `/api/vehicles/${vehicleId}/maintenance${record ? `/${record.id}` : ""}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -42,6 +44,7 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
       return;
     }
     setFeedback("saving");
+    notify("saving");
 
     try {
       const response = await fetch(path, {
@@ -51,27 +54,33 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
       });
       if (!response.ok) {
         setFeedback(response.status === 400 ? "invalid" : "failed");
+        notify("failed", ui(response.status === 400 ? "invalid" : "failed"));
         return;
       }
       if (!record) {
         form.reset();
         setMode("keep");
       }
-      setFeedback("saved");
+      setFeedback(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   async function remove() {
     if (!window.confirm(t("confirmDelete"))) return;
     setFeedback("saving");
+    notify("saving");
     try {
       if (!(await fetch(path, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      notify("deleted");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
@@ -115,7 +124,6 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
         </button>
         {record && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
-      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
       {(feedback === "failed" || feedback === "invalid") && <p role="alert">{ui(feedback)}</p>}
     </form>
   );

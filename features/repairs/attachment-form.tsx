@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 import { repairAttachmentKinds } from "./attachment-kinds";
 
@@ -9,7 +10,8 @@ export function RepairAttachmentForm({ path }: { path: string }) {
   const t = useTranslations("repairs");
   const ui = useTranslations("ui");
   const router = useRouter();
-  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const notify = useActionToast();
+  const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const [kind, setKind] = useState<string>("before");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,17 +23,21 @@ export function RepairAttachmentForm({ path }: { path: string }) {
       return;
     }
     setFeedback("saving");
+    notify("saving");
     try {
       const response = await fetch(`${path}?kind=${kind}`, { method: "POST", body: file });
       if (!response.ok) {
         setFeedback(response.status === 400 ? "invalid" : "failed");
+        notify("failed", ui(response.status === 400 ? "invalid" : "failed"));
         return;
       }
       form.reset();
-      setFeedback("saved");
+      setFeedback(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
@@ -51,7 +57,6 @@ export function RepairAttachmentForm({ path }: { path: string }) {
       <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">
         {feedback === "saving" ? ui("saving") : t("upload")}
       </button>
-      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
       {(feedback === "failed" || feedback === "invalid") && <p role="alert">{ui(feedback)}</p>}
     </form>
   );

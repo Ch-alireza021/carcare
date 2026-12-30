@@ -18,6 +18,7 @@ test("private mechanic directory supports specialties, favorites and ownership",
   const pending = page.waitForResponse((response) =>
     response.url().endsWith("/api/mechanics") && response.request().method() === "POST");
   await add.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   const created = await pending;
   expect(created.status()).toBe(201);
   const { id } = await created.json() as { id: string };
@@ -29,7 +30,11 @@ test("private mechanic directory supports specialties, favorites and ownership",
   const edit = card.getByRole("form", { name: "Edit mechanic" });
   await edit.getByLabel("Mechanic name").fill("Updated workshop");
   await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(page.getByRole("heading", { name: "Updated workshop" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Updated workshop" })).toBeVisible();
+  await page.getByRole("article").filter({ hasText: "Updated workshop" }).getByText("Edit mechanic", { exact: true }).click();
 
   const other = await browser.newContext({ baseURL });
   try {
@@ -44,5 +49,8 @@ test("private mechanic directory supports specialties, favorites and ownership",
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete mechanic" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Deleted");
+  await expect(page.getByText("Your mechanic directory is empty.")).toBeVisible();
+  await page.reload();
   await expect(page.getByText("Your mechanic directory is empty.")).toBeVisible();
 });

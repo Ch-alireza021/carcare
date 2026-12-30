@@ -371,6 +371,8 @@
     "logout": "خروج",
     "save": "ذخیره",
     "saved": "ذخیره شد",
+    "deleted": "حذف شد",
+    "dismissNotification": "بستن پیام",
     "language": "زبان",
     "calendar": "تقویم",
     "currency": "نمایش مبلغ",

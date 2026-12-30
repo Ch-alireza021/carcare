@@ -3,19 +3,22 @@
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Preferences } from "./preferences";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 
 export function SettingsForm({ preferences }: { preferences: Preferences }) {
   const t = useTranslations("ui");
   const locale = useLocale();
   const router = useRouter();
-  const [status, setStatus] = useState<"saving" | "saved" | "failed">();
+  const notify = useActionToast();
+  const [status, setStatus] = useState<"saving" | "failed">();
   const selectClass = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
     setStatus("saving");
+    notify("saving");
     try {
       const response = await fetch("/api/settings", {
         method: "PATCH",
@@ -32,9 +35,11 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
         router.replace("/settings", { locale: values.locale === "en" ? "en" : "fa" });
         return;
       }
-      setStatus("saved");
+      setStatus(undefined);
+      notify("saved");
     } catch {
       setStatus("failed");
+      notify("failed");
     }
   }
 
@@ -73,7 +78,7 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
       <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
         {t(status === "saving" ? "saving" : "save")}
       </button>
-      {status && status !== "saving" && <p role="status">{t(status)}</p>}
+      {status === "failed" && <p role="alert">{t(status)}</p>}
     </form>
   );
 }
