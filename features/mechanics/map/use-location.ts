@@ -23,8 +23,11 @@ export function useLocation() {
       return;
     }
     if (watch.current !== null) {
-      setFocus(origin && { ...origin });
-      return;
+      if (!status || status === "locating") {
+        setFocus(origin && { ...origin });
+        return;
+      }
+      navigator.geolocation.clearWatch(watch.current);
     }
     setStatus("locating");
     let first = true;
@@ -35,8 +38,10 @@ export function useLocation() {
       if (first) setFocus(location);
       first = false;
     }, (error) => {
-      if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
-      watch.current = null;
+      if (error.code === 1 && watch.current !== null) {
+        navigator.geolocation.clearWatch(watch.current);
+        watch.current = null;
+      }
       setStatus(error.code === 1 ? "locationDenied" : "locationFailed");
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 });
   }
