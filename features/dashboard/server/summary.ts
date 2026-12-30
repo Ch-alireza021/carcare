@@ -3,14 +3,13 @@ import { and, count, desc, eq, gte, isNotNull, isNull, lt, lte, or, sql, sum } f
 import { getDatabase } from "@/server/db";
 import { expenses, maintenanceSchedules, mechanics, repairOrders, vehicleDocuments, vehicles } from "@/server/db/schema";
 import { activeVehicles } from "@/features/vehicles/server/vehicles";
+import { addDays, upcomingDays, upcomingKm } from "@/features/maintenance/due";
 
 export async function readDashboard(userId: string) {
   const db = getDatabase();
   const today = new Date();
-  const windowEnd = new Date(today);
-  windowEnd.setUTCDate(windowEnd.getUTCDate() + 30);
   const from = today.toISOString().slice(0, 10);
-  const until = windowEnd.toISOString().slice(0, 10);
+  const until = addDays(from, upcomingDays);
   const isOverdue = or(
     lt(maintenanceSchedules.dueOn, from),
     lt(maintenanceSchedules.dueMileage, vehicles.currentMileage),
@@ -18,7 +17,7 @@ export async function readDashboard(userId: string) {
   const isUpcoming = or(
     and(gte(maintenanceSchedules.dueOn, from), lte(maintenanceSchedules.dueOn, until)),
     and(gte(maintenanceSchedules.dueMileage, vehicles.currentMileage),
-      lte(maintenanceSchedules.dueMileage, sql<number>`${vehicles.currentMileage}::bigint + 500`)),
+      lte(maintenanceSchedules.dueMileage, sql<number>`${vehicles.currentMileage}::bigint + ${upcomingKm}`)),
   );
   const activeExpense = and(eq(expenses.userId, userId), isNull(expenses.deletedAt));
   const recentMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 5, 1)).toISOString().slice(0, 10);
