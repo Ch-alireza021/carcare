@@ -1,4 +1,32 @@
 {
+  "maintenance": {
+    "add": "ثبت سرویس",
+    "edit": "ویرایش سرویس",
+    "delete": "حذف سرویس",
+    "confirmDelete": "این سابقهٔ سرویس حذف شود؟",
+    "type": "نوع سرویس",
+    "select": "نوع سرویس را انتخاب کنید",
+    "performedOn": "تاریخ سرویس",
+    "serviceMileage": "کیلومتر هنگام سرویس",
+    "schedule": "برنامهٔ یادآور",
+    "keep": "حفظ برنامهٔ فعلی",
+    "set": "تعیین فاصلهٔ سرویس",
+    "stop": "توقف یادآورها",
+    "intervalDays": "تکرار پس از چند روز",
+    "intervalKm": "تکرار پس از چند کیلومتر",
+    "notes": "یادداشت",
+    "reminders": "یادآورهای سرویس",
+    "noReminders": "یادآور فعالی وجود ندارد.",
+    "scheduled": "زمان‌بندی‌شده",
+    "upcoming": "نزدیک",
+    "overdue": "معوق",
+    "dueOn": "سررسید در {date}",
+    "dueMileage": "سررسید در کیلومتر {mileage}",
+    "history": "تاریخچهٔ سرویس",
+    "empty": "هنوز سرویسی ثبت نشده است.",
+    "reading": "{mileage} کیلومتر",
+    "chooseVehicle": "یک خودرو انتخاب کنید"
+  },
   "repairs": {
     "before": "عکس قبل از تعمیر",
     "after": "عکس بعد از تعمیر",
@@ -39,6 +67,8 @@
     "settings": "تنظیمات"
   },
   "ui": {
+    "vehicleActivity": "فعالیت‌های خودرو",
+    "noVehicleActivity": "هنوز فعالیتی برای خودرو ثبت نشده است.",
     "vehicleProfile": "پروفایل خودرو",
     "overview": "نمای کلی",
     "newMileage": "کیلومتر جدید خودرو",

@@ -1,4 +1,32 @@
 {
+  "maintenance": {
+    "add": "Log service",
+    "edit": "Edit service",
+    "delete": "Delete service",
+    "confirmDelete": "Delete this service record?",
+    "type": "Service type",
+    "select": "Select a service",
+    "performedOn": "Service date",
+    "serviceMileage": "Service odometer (km)",
+    "schedule": "Reminder schedule",
+    "keep": "Keep current schedule",
+    "set": "Set interval",
+    "stop": "Stop reminders",
+    "intervalDays": "Repeat after (days)",
+    "intervalKm": "Repeat after (km)",
+    "notes": "Notes",
+    "reminders": "Service reminders",
+    "noReminders": "No active reminders.",
+    "scheduled": "Scheduled",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "dueOn": "Due on {date}",
+    "dueMileage": "Due at {mileage} km",
+    "history": "Service history",
+    "empty": "No service records yet.",
+    "reading": "{mileage} km",
+    "chooseVehicle": "Choose a vehicle"
+  },
   "repairs": {
     "before": "Before photo",
     "after": "After photo",
@@ -39,6 +67,8 @@
     "settings": "Settings"
   },
   "ui": {
+    "vehicleActivity": "Vehicle activity",
+    "noVehicleActivity": "No vehicle activity yet.",
     "vehicleProfile": "Vehicle profile",
     "overview": "Overview",
     "newMileage": "New odometer reading (km)",
