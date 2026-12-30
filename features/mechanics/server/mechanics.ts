@@ -12,6 +12,16 @@ function ownedMechanic(userId: string, id: string) {
   return and(activeMechanics(userId), eq(mechanics.id, id));
 }
 
+export async function readMechanicLocation(userId: string, id: string) {
+  const [location] = await getDatabase().select({
+    latitude: mechanicLocations.latitude, longitude: mechanicLocations.longitude,
+  }).from(mechanicLocations)
+    .innerJoin(mechanics, eq(mechanics.id, mechanicLocations.mechanicId))
+    .where(and(ownedMechanic(userId, id), eq(mechanicLocations.userId, userId)))
+    .orderBy(asc(mechanicLocations.createdAt), asc(mechanicLocations.id)).limit(1);
+  return location;
+}
+
 export async function readDirectory(userId: string) {
   const db = getDatabase();
   const firstLocation = db.select({

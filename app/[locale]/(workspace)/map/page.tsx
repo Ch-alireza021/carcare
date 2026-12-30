@@ -4,9 +4,10 @@ import { PageHeading } from "@/components/page-heading";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { MechanicMap } from "@/features/mechanics/map/mechanic-map";
 import { readDirectory } from "@/features/mechanics/server/mechanics";
+import { mapSettings } from "@/features/mechanics/server/map-settings";
 
-export default async function MechanicMapPage({ params }: PageProps<"/[locale]/map">) {
-  const { locale } = await params;
+export default async function MechanicMapPage({ params, searchParams }: PageProps<"/[locale]/map">) {
+  const [{ locale }, search] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
   if (!user) redirect(`/${locale}/login`);
 
@@ -15,13 +16,12 @@ export default async function MechanicMapPage({ params }: PageProps<"/[locale]/m
   const points = data.records.flatMap((record) => record.location ? [{
     id: record.id, name: record.name, specialties: record.specialties, ...record.location,
   }] : []);
-  const tiles = process.env.MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  const attribution = process.env.MAP_TILE_ATTRIBUTION || '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>';
+  const destination = points.find((point) => point.id === search.mechanic);
   return (
     <div className="space-y-5">
       <PageHeading>{nav("map")}</PageHeading>
-      <MechanicMap points={points} catalog={data.catalog.map((item) => ({ id: item.id, label: item[language] }))}
-        tiles={tiles} attribution={attribution} />
+      <MechanicMap key={destination?.id} points={points} catalog={data.catalog.map((item) => ({ id: item.id, label: item[language] }))}
+        initialDestination={destination} {...mapSettings()} />
     </div>
   );
 }

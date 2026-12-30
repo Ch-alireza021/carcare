@@ -37,6 +37,7 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toHaveCount(0);
   await page.getByLabel("Filter by specialty").selectOption("");
   await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(page.getByRole("img", { name: "My position" })).toBeVisible();
   await page.getByLabel("Distance from me").selectOption("5");
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toBeVisible();
   await expect(results.getByRole("heading", { name: "Distant garage" })).toHaveCount(0);
@@ -52,4 +53,66 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   } finally {
     await other.close();
   }
+});
+
+test("a mechanic can be pinned on the map and reached with live route guidance", async ({ page, context, browser, baseURL }) => {
+  const origin = baseURL!;
+  await registerDriver(page.request, origin);
+  await context.grantPermissions(["geolocation"], { origin });
+  await context.setGeolocation({ latitude: 35.68, longitude: 51.38 });
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.fulfill({
+    contentType: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1sAAAAASUVORK5CYII=", "base64"),
+  }));
+  await page.goto("/en/mechanics");
+  await page.getByText("Add mechanic", { exact: true }).click();
+  const form = page.getByRole("form", { name: "Add mechanic" });
+  await form.getByLabel("Mechanic name", { exact: true }).fill("Map pin garage");
+  const worker = page.waitForResponse((response) =>
+    response.url().includes("/api/map-worker?v=") && response.ok());
+  await form.getByRole("button", { name: "Choose on map" }).click();
+  await worker;
+  await form.locator("canvas").click();
+  await expect(form.getByLabel("Latitude")).not.toHaveValue("");
+  await expect(form.getByLabel("Longitude")).not.toHaveValue("");
+  const latitude = Number(await form.getByLabel("Latitude").inputValue());
+  const longitude = Number(await form.getByLabel("Longitude").inputValue());
+  const saved = page.waitForResponse((response) =>
+    response.url().endsWith("/api/mechanics") && response.request().method() === "POST");
+  await form.getByRole("button", { name: "Save" }).click();
+  const response = await saved;
+  expect(response.status()).toBe(201);
+  const { id } = await response.json();
+
+  const other = await browser.newContext({ baseURL });
+  try {
+    await registerDriver(other.request, origin);
+    expect((await other.request.post("/api/mechanic-route", {
+      headers: { origin }, data: { mechanicId: id, origin: { latitude: 35.68, longitude: 51.38 } },
+    })).status()).toBe(404);
+  } finally {
+    await other.close();
+  }
+
+  await page.route("**/api/mechanic-route", async (request) => {
+    expect(request.request().postDataJSON()).toEqual({ mechanicId: id, origin: { latitude: 35.68, longitude: 51.38 } });
+    await request.fulfill({ json: {
+      coordinates: [[51.38, 35.68], [51.384, 35.685], [longitude, latitude]], distance: 1400, duration: 300,
+      steps: [
+        { location: { latitude: 35.68, longitude: 51.38 }, type: "depart", name: "", distance: 700 },
+        { location: { latitude: 35.685, longitude: 51.384 }, type: "turn", modifier: "right", name: "Test street", distance: 700 },
+        { location: { latitude, longitude }, type: "arrive", name: "", distance: 0 },
+      ],
+    } });
+  });
+  await page.getByRole("link", { name: "Route to mechanic" }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/map\\?mechanic=${id}$`));
+  const guidance = page.getByRole("region", { name: "Driving route" });
+  await guidance.getByRole("button", { name: "Route in CarCare" }).click();
+  await expect(guidance.getByText("1.4 km · about 5 min")).toBeVisible();
+  await expect(guidance.getByText(/^Turn right · .+ away$/)).toBeVisible();
+  await context.setGeolocation({ latitude, longitude });
+  await expect(guidance.getByText("You are near the destination.")).toBeVisible();
+  await guidance.getByRole("button", { name: "End route" }).click();
+  await expect(guidance.getByText("1.4 km · about 5 min")).toHaveCount(0);
 });
