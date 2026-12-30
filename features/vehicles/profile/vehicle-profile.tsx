@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
@@ -28,8 +29,13 @@ export async function VehicleProfile({ id, locale, section }: {
   const allowFiles = !user.demoExpiresAt;
   return (
     <div className="space-y-5">
-      <Link href="/vehicles" className="text-sm underline">{nav("vehicles")}</Link>
-      <PageHeading>{vehicle.name}</PageHeading>
+      <header className="space-y-2 rounded-2xl bg-slate-900 p-5 text-white sm:p-6">
+        <Link href="/vehicles" className="inline-flex min-h-11 items-center gap-2 text-sm text-orange-200 hover:underline">
+          <ArrowLeft aria-hidden="true" size={17} className="rtl:rotate-180" />{nav("vehicles")}
+        </Link>
+        <PageHeading><bdi className="break-all">{vehicle.name}</bdi></PageHeading>
+        <p className="break-words text-sm text-slate-200"><bdi>{vehicle.make} {vehicle.model}</bdi></p>
+      </header>
       <ProfileNavigation id={id} active={section} />
       {section === "overview" && (
         <>

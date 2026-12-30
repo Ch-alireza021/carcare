@@ -39,17 +39,17 @@ export function OdometerForm({ id, currentMileage }: { id: string; currentMileag
   return (
     <form onSubmit={submit} className="space-y-2" aria-busy={status === "saving"}>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="block grow text-sm">
+        <label className="block min-w-0 grow text-sm font-medium">
           {t("newMileage")}
           <input name="mileage" type="number" inputMode="numeric" min={currentMileage + 1} max={maximumMileage}
-            step={1} required className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3" />
+            step={1} required className="mt-2 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base font-normal" />
         </label>
-        <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
+        <button disabled={status === "saving"} className="min-h-12 rounded-xl bg-[var(--accent)] px-4 font-semibold">
           {t(status === "saving" ? "saving" : "recordMileage")}
         </button>
       </div>
-      {status === "saved" && <p role="status">{t(status)}</p>}
-      {(status === "notIncreasing" || status === "failed") && <p role="alert">{t(status)}</p>}
+      {status === "saved" && <p role="status" className="text-sm text-green-800">{t(status)}</p>}
+      {(status === "notIncreasing" || status === "failed") && <p role="alert" className="text-sm text-red-800">{t(status)}</p>}
     </form>
   );
 }

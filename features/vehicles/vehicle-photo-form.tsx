@@ -2,41 +2,47 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { uploadVehiclePhoto, VehiclePhotoPicker } from "./vehicle-photo-picker";
+import { vehiclePhotoUrl } from "./vehicle-photo-url";
 
-export function VehiclePhotoForm({ id }: { id: string }) {
+export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: string | null }) {
   const t = useTranslations("ui");
-  const [status, setStatus] = useState<"saving" | "failed" | "invalidPhoto">();
+  const router = useRouter();
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<"saving" | "saved" | "photoUploadFailed" | "invalidPhoto">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const file = new FormData(event.currentTarget).get("photo");
-    if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024) {
-      setStatus("invalidPhoto");
-      return;
-    }
+    if (!file || status === "saving") return;
     setStatus("saving");
     try {
-      const response = await fetch(`/api/vehicles/${id}/photo`, { method: "PUT", body: file });
-      if (response.ok) {
-        window.location.reload();
+      const error = await uploadVehiclePhoto(id, file);
+      if (error) {
+        setStatus(error);
         return;
       }
-      setStatus(response.status === 400 ? "invalidPhoto" : "failed");
+      setFile(null);
+      setStatus("saved");
+      router.refresh();
     } catch {
-      setStatus("failed");
+      setStatus("photoUploadFailed");
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <label className="block text-sm">
-        {t("vehiclePhoto")}
-        <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required className="mt-2 block max-w-full" />
-      </label>
-      <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
-        {t(status === "saving" ? "saving" : "uploadPhoto")}
-      </button>
-      {status && status !== "saving" && <p role="alert">{t(status)}</p>}
+    <form onSubmit={submit} aria-busy={status === "saving"}>
+      <fieldset disabled={status === "saving"} className="min-w-0 space-y-3">
+        <VehiclePhotoPicker file={file} onChange={(next) => {
+          setFile(next);
+          setStatus(undefined);
+        }} existingPhoto={photoKey ? vehiclePhotoUrl(id, photoKey) : undefined} />
+        {file && <button className="min-h-11 rounded-xl bg-[var(--accent)] px-4 font-semibold disabled:opacity-60">
+          {t(status === "saving" ? "saving" : "uploadPhoto")}
+        </button>}
+      </fieldset>
+      {status === "saved" && <p role="status" className="mt-3 text-sm text-green-800">{t("saved")}</p>}
+      {(status === "photoUploadFailed" || status === "invalidPhoto") && <p role="alert" className="mt-3 text-sm text-red-800">{t(status)}</p>}
     </form>
   );
 }
