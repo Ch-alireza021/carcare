@@ -24,16 +24,27 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   await expect(page.getByText("34,000", { exact: true })).toBeVisible();
   const path = new URL(page.url()).pathname;
   const id = path.split("/").at(-1);
+  const profile = page.getByRole("navigation", { name: "Vehicle profile" });
+  await profile.getByRole("link", { name: "Odometer history" }).click();
+  await expect(page).toHaveURL(new RegExp(`/vehicles/${id}/odometer$`));
+  await expect(profile.getByRole("link", { name: "Odometer history" })).toHaveAttribute("aria-current", "page");
   await page.getByLabel("New odometer reading (km)").fill("34125");
   await page.getByRole("button", { name: "Record odometer" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved");
   const history = page.locator("#odometer");
   await expect(history.getByText("34,125 km", { exact: true })).toBeVisible();
   await expect(history.getByText("34,000 km", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "فارسی" }).click();
+  await expect(page).toHaveURL(new RegExp(`/fa/vehicles/${id}/odometer$`));
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/vehicles/${id}/odometer$`));
   const origin = new URL(page.url()).origin;
   expect((await page.request.post(`/api/vehicles/${id}/odometer`, {
     headers: { origin }, data: { mileage: 34000 },
   })).status()).toBe(409);
+  await profile.getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByText("34,125", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Edit vehicle" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Updated roadster");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -49,6 +60,7 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
     await otherPage.goto("/en/vehicles");
     await expect(otherPage.getByText("You have no vehicles yet.")).toBeVisible();
     expect((await otherPage.goto(path))?.status()).toBe(404);
+    expect((await otherPage.goto(`${path}/odometer`))?.status()).toBe(404);
     expect((await other.request.get(`/api/vehicles/${id}`)).status()).toBe(404);
     const headers = { origin };
     expect((await other.request.post(`/api/vehicles/${id}/odometer`, {
