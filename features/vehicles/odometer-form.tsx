@@ -1,0 +1,55 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { maximumMileage } from "./validation";
+
+export function OdometerForm({ id, currentMileage }: { id: string; currentMileage: number }) {
+  const t = useTranslations("ui");
+  const router = useRouter();
+  const [status, setStatus] = useState<"saving" | "saved" | "notIncreasing" | "failed">();
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const mileage = Number(new FormData(form).get("mileage"));
+    setStatus("saving");
+    try {
+      const response = await fetch(`/api/vehicles/${id}/odometer`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mileage }),
+      });
+      if (!response.ok) {
+        setStatus(response.status === 409 ? "notIncreasing" : "failed");
+        return;
+      }
+
+      form.reset();
+      setStatus("saved");
+      router.refresh();
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  if (currentMileage === maximumMileage) return null;
+
+  return (
+    <form onSubmit={submit} className="space-y-2" aria-busy={status === "saving"}>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="block grow text-sm">
+          {t("newMileage")}
+          <input name="mileage" type="number" inputMode="numeric" min={currentMileage + 1} max={maximumMileage}
+            step={1} required className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3" />
+        </label>
+        <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
+          {t(status === "saving" ? "saving" : "recordMileage")}
+        </button>
+      </div>
+      {status === "saved" && <p role="status">{t(status)}</p>}
+      {(status === "notIncreasing" || status === "failed") && <p role="alert">{t(status)}</p>}
+    </form>
+  );
+}

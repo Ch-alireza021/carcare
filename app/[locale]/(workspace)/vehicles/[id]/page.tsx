@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { DeleteVehicleButton } from "@/features/vehicles/delete-vehicle-button";
+import { OdometerHistory } from "@/features/vehicles/odometer-history";
 import { readVehicle } from "@/features/vehicles/server/vehicles";
 import { photoStorageEnabled } from "@/features/vehicles/server/photo";
 import { VehiclePhotoForm } from "@/features/vehicles/vehicle-photo-form";
@@ -42,6 +43,7 @@ export default async function VehiclePage({ params }: PageProps<"/[locale]/vehic
         <Link href={`/vehicles/${id}/edit`} className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-4 font-semibold">{t("editVehicle")}</Link>
         <DeleteVehicleButton id={id} />
       </div>
+      <OdometerHistory userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />
       {(["repairs", "maintenance", "parts", "documents"] as const).map((section) => (
         <details key={section} className="rounded-xl bg-white p-4">
           <summary className="cursor-pointer font-semibold">{nav(section)}</summary>

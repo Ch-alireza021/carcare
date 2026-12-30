@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 export const vehicleIdSchema = z.uuid();
+export const maximumMileage = 2_147_483_647;
+const mileageSchema = z.number().int().min(0).max(maximumMileage);
+export const odometerSchema = z.object({ mileage: mileageSchema });
 export const vehicleValuesSchema = z.object({
   name: z.string().trim().min(1).max(100),
   make: z.string().trim().min(1).max(100),
@@ -9,5 +12,5 @@ export const vehicleValuesSchema = z.object({
   plate: z.string().trim().max(32),
 });
 export const newVehicleSchema = vehicleValuesSchema.extend({
-  currentMileage: z.number().int().min(0).max(2_147_483_647),
+  currentMileage: mileageSchema,
 });

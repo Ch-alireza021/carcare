@@ -14,6 +14,11 @@
     "settings": "Settings"
   },
   "ui": {
+    "newMileage": "New odometer reading (km)",
+    "recordMileage": "Record odometer",
+    "mileageHistory": "Odometer history",
+    "notIncreasing": "Enter a reading higher than the current odometer.",
+    "noMileage": "No odometer readings yet.",
     "recentRepairs": "Recent repairs",
     "noRepairs": "No repairs recorded.",
     "vehiclePhoto": "Vehicle photo",
