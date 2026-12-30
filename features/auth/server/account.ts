@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { z } from "zod";
 import type { credentialsSchema, registrationSchema } from "../validation";
 import { getDatabase } from "@/server/db";
-import { sessions, users, userSettings } from "@/server/db/schema";
+import { auditLogs, sessions, users, userSettings } from "@/server/db/schema";
 import { hashPassword, verifyPassword } from "./password";
 import { prepareSession, setSessionCookie } from "./session";
 
@@ -23,6 +23,7 @@ export async function registerAccount(input: z.infer<typeof registrationSchema>,
     });
     const newSession = prepareSession(user.id);
     await transaction.insert(sessions).values(newSession.data);
+    await transaction.insert(auditLogs).values({ userId: user.id, action: "register", resourceType: "account" });
     return newSession;
   });
   if (!session) return false;
@@ -39,7 +40,10 @@ export async function signIn(input: z.infer<typeof credentialsSchema>) {
   if (!valid || !user) return false;
 
   const session = prepareSession(user.id);
-  await db.insert(sessions).values(session.data);
+  await db.transaction(async (transaction) => {
+    await transaction.insert(sessions).values(session.data);
+    await transaction.insert(auditLogs).values({ userId: user.id, action: "login", resourceType: "account" });
+  });
   await setSessionCookie(session);
   return true;
 }

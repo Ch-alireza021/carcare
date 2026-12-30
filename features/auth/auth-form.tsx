@@ -11,7 +11,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const locale = useLocale();
   const t = useTranslations("ui");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"invalid" | "credentials" | "unavailableEmail" | "failed">();
+  const [error, setError] = useState<"invalid" | "credentials" | "unavailableEmail" | "rateLimited" | "failed">();
   const registering = mode === "register";
   const alternate = registering ? "login" : "register";
 
@@ -33,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         window.location.assign(`/${locale}`);
         return;
       }
-      const errors = { 400: "invalid", 401: "credentials", 409: "unavailableEmail" } as const;
+      const errors = { 400: "invalid", 401: "credentials", 409: "unavailableEmail", 429: "rateLimited" } as const;
       setError(errors[response.status as keyof typeof errors] ?? "failed");
     } catch {
       setError("failed");

@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDatabase } from "@/server/db";
-import { sessions, users } from "@/server/db/schema";
+import { auditLogs, sessions, users } from "@/server/db/schema";
 
 const cookieName = "carcare_session";
 const lifetime = 60 * 60 * 24 * 7;
@@ -45,8 +45,14 @@ export async function getCurrentUser() {
 export async function clearSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get(cookieName)?.value;
-  if (token) {
-    await getDatabase().delete(sessions).where(eq(sessions.tokenHash, tokenHash(token)));
+  if (token && /^[\w-]{43}$/.test(token)) {
+    await getDatabase().transaction(async (transaction) => {
+      const [removed] = await transaction.delete(sessions).where(eq(sessions.tokenHash, tokenHash(token)))
+        .returning({ userId: sessions.userId });
+      if (removed) {
+        await transaction.insert(auditLogs).values({ userId: removed.userId, action: "logout", resourceType: "account" });
+      }
+    });
   }
   cookieStore.delete(cookieName);
 }
