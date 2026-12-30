@@ -20,7 +20,12 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
       const response = await fetch("/api/settings", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          notifyService: values.notifyService === "on",
+          notifyDocuments: values.notifyDocuments === "on",
+          notifyParts: values.notifyParts === "on",
+        }),
       });
       if (!response.ok) throw new Error("Settings update failed");
       if (values.locale !== locale) {
@@ -56,6 +61,15 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
           <option value="rial">{t("rial")}</option>
         </select>
       </label>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold">{t("notificationPreferences")}</legend>
+        {(["notifyService", "notifyDocuments", "notifyParts"] as const).map((field) => (
+          <label key={field} className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" name={field} defaultChecked={preferences[field]} />
+            {t(field)}
+          </label>
+        ))}
+      </fieldset>
       <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
         {t(status === "saving" ? "saving" : "save")}
       </button>

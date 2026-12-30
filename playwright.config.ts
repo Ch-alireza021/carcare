@@ -1,5 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+import { testCronSecret } from "./tests/e2e/cron-fixture";
 
 loadEnvConfig(process.cwd(), true);
 
@@ -25,7 +26,7 @@ export default defineConfig({
   webServer: {
     command: `npm run db:migrate && npm run start -- --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/api/health`,
-    env: { DATABASE_URL: databaseUrl, DATABASE_MIGRATION_URL: databaseUrl },
+    env: { DATABASE_URL: databaseUrl, DATABASE_MIGRATION_URL: databaseUrl, CRON_SECRET: testCronSecret },
     timeout: 120_000,
   },
 });
