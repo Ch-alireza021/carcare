@@ -68,6 +68,8 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
   await page.getByText("Add mechanic", { exact: true }).click();
   const form = page.getByRole("form", { name: "Add mechanic" });
   await form.getByLabel("Mechanic name", { exact: true }).fill("Map pin garage");
+  await page.route("**/api/mechanic-address", (route) =>
+    route.fulfill({ json: { address: "Sample street, Tehran" } }));
   const worker = page.waitForResponse((response) =>
     response.url().includes("/api/map-worker?v=") && response.ok());
   await form.getByRole("button", { name: "Choose on map" }).click();
@@ -75,6 +77,8 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
   await form.locator("canvas").click();
   await expect(form.getByLabel("Latitude")).not.toHaveValue("");
   await expect(form.getByLabel("Longitude")).not.toHaveValue("");
+  await expect(form.getByLabel("Address", { exact: true })).toHaveValue("Sample street, Tehran");
+  await form.getByLabel("Address", { exact: true }).fill("Sample street, Tehran, workshop 12");
   const latitude = Number(await form.getByLabel("Latitude").inputValue());
   const longitude = Number(await form.getByLabel("Longitude").inputValue());
   const saved = page.waitForResponse((response) =>
@@ -82,6 +86,7 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
   await form.getByRole("button", { name: "Save" }).click();
   const response = await saved;
   expect(response.status()).toBe(201);
+  expect(response.request().postDataJSON().location.address).toBe("Sample street, Tehran, workshop 12");
   const { id } = await response.json();
 
   const other = await browser.newContext({ baseURL });

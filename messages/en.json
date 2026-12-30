@@ -191,6 +191,10 @@
     "open": "Open on map"
   },
   "mechanics": {
+    "locatingAddress": "Finding the selected point’s address…",
+    "findAddress": "Find address for coordinates",
+    "addressUnavailable": "No address was found for this point. You can enter it manually.",
+    "addressProvider": "The selected point is sent to Photon to look up its address using data from",
     "pickOnMap": "Choose on map",
     "hideMap": "Hide map",
     "pickHint": "Tap the map to place the pin, or move the map and select its center.",
