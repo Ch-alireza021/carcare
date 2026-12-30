@@ -77,6 +77,30 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   expect((await page.goto(path))?.status()).toBe(404);
 });
 
+test("vehicle model suggestions follow the selected make and allow custom entries", async ({ page, baseURL }) => {
+  await registerDriver(page.request, new URL(baseURL!).origin);
+  await page.goto("/en/vehicles/new");
+  const make = page.getByLabel("Make", { exact: true });
+  const model = page.getByLabel("Model", { exact: true });
+  await make.fill("سايپا");
+  await make.press("ArrowDown");
+  await page.getByRole("button", { name: "SAIPA", exact: true }).press("Enter");
+  await expect(make).toHaveValue("SAIPA");
+  await model.fill("كوييك");
+  await page.getByRole("button", { name: "Quick", exact: true }).click();
+  await expect(model).toHaveValue("Quick");
+
+  await make.fill("Local Coachworks");
+  await expect(model).toHaveValue("");
+  await model.fill("Custom Touring");
+  await page.getByLabel("Name", { exact: true }).fill("Weekend car");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Weekend car" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit vehicle" }).click();
+  await expect(make).toHaveValue("Local Coachworks");
+  await expect(model).toHaveValue("Custom Touring");
+});
+
 test("vehicle photos are previewed and can be retried after saving", async ({ page, baseURL }) => {
   test.skip(!process.env.BLOB_READ_WRITE_TOKEN && !(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN),
     "Set a Blob token to enable the photo UI. This test intercepts the upload endpoint.");
