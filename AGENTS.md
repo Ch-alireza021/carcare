@@ -22,6 +22,7 @@ Follow [CarCare-PLAN.md](CarCare-PLAN.md) for phase scope, acceptance criteria, 
 
 - Use a separate branch per feature and make small, meaningful commits. Merge with `--no-ff` and retain feature branches.
 - Run the available lint, type-check, build, and relevant test commands for the change. Verify the affected behavior through its normal entry point.
+- Use Playwright for browser-level coverage of critical user flows, permissions, and mobile or bilingual behavior.
 
 ## Development skills
 
