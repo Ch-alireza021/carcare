@@ -1,4 +1,24 @@
 {
+  "mechanics": {
+    "add": "Add mechanic",
+    "edit": "Edit mechanic",
+    "delete": "Delete mechanic",
+    "confirmDelete": "Delete this mechanic?",
+    "name": "Mechanic name",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "specialties": "Specialties",
+    "favorite": "Favorite",
+    "location": "Map location",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "address": "Address",
+    "notes": "Notes",
+    "empty": "Your mechanic directory is empty.",
+    "invalid": "Check the form. A location needs both coordinates.",
+    "failed": "The change could not be saved."
+  },
   "maintenance": {
     "add": "Log service",
     "edit": "Edit service",
