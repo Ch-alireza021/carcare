@@ -27,6 +27,8 @@ npm.cmd run build
 
 ## راه‌اندازی دیتابیس
 
+[راهنمای مستقل راه‌اندازی دیتابیس](./DATABASE-SETUP.md) شامل PostgreSQL محلی، Docker، Neon و دیتابیس جداگانهٔ Playwright است.
+
 در PostgreSQL یک دیتابیس به نام `carcare` بسازید، یا یک دیتابیس توسعه در Neon آماده کنید. فایل `.env.example` را به `.env.local` کپی کنید و `DATABASE_URL` را با رشتهٔ اتصال همان دیتابیس پر کنید. برای Neon می‌توانید آدرس اتصال مستقیم را در `DATABASE_MIGRATION_URL` بگذارید تا مایگریشن‌ها از اتصال مستقیم استفاده کنند.
 
 ```powershell
