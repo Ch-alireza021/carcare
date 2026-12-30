@@ -1,22 +1,28 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { distanceKm, mapLink, type Coordinate } from "./geo";
+import { distanceKm, mapLink } from "./geo";
 import { MapCanvas, type MapPoint } from "./map-canvas";
+import { RouteGuide } from "./route-guide";
+import { useDrivingRoute } from "./use-driving-route";
+import { useLocation } from "./use-location";
 
 type Point = MapPoint & { address: string | null; specialties: string[] };
 
-export function MechanicMap({ points, catalog, tiles, attribution }: {
+export function MechanicMap({ points, catalog, tiles, attribution, initialDestination }: {
   points: Point[]; catalog: { id: string; label: string }[]; tiles: string; attribution: string;
+  initialDestination?: Point;
 }) {
   const t = useTranslations("mechanicMap");
   const format = useFormatter();
   const [specialty, setSpecialty] = useState("");
   const [radius, setRadius] = useState("");
-  const [origin, setOrigin] = useState<Coordinate | null>(null);
-  const [locationStatus, setLocationStatus] = useState<"locating" | "locationFailed">();
+  const { origin, focus, status: locationStatus, locate, stop } = useLocation();
+  const { destination, route, status, reset } = useDrivingRoute(origin);
+  const navigation = useRef<HTMLDivElement>(null);
+  const target = destination ?? initialDestination;
 
   const results = useMemo(() => points
     .filter((point) => !specialty || point.specialties.includes(specialty))
@@ -25,16 +31,10 @@ export function MechanicMap({ points, catalog, tiles, attribution }: {
     .sort((left, right) => (left.distance ?? 0) - (right.distance ?? 0)), [points, specialty, radius, origin]);
   const markers = useMemo(() => results.map(({ point }) => point), [results]);
 
-  function locate() {
-    if (!navigator.geolocation) {
-      setLocationStatus("locationFailed");
-      return;
-    }
-    setLocationStatus("locating");
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      setOrigin({ latitude: coords.latitude, longitude: coords.longitude });
-      setLocationStatus(undefined);
-    }, () => setLocationStatus("locationFailed"), { timeout: 8000, maximumAge: 60000 });
+  function plan(point: MapPoint) {
+    reset(point);
+    if (!origin || locationStatus) locate();
+    navigation.current?.scrollIntoView({ block: "nearest" });
   }
 
   return (
@@ -55,9 +55,28 @@ export function MechanicMap({ points, catalog, tiles, attribution }: {
         <button type="button" onClick={locate} disabled={locationStatus === "locating"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
           {t(locationStatus === "locating" ? "locating" : "locate")}
         </button>
-        {locationStatus === "locationFailed" && <p role="status" className="basis-full text-sm text-red-800">{t("locationFailed")}</p>}
+        {origin && <button type="button" className="min-h-11 px-2 text-sm underline" onClick={() => {
+          stop();
+          reset(null);
+        }}>{t("stopLocation")}</button>}
+        {locationStatus && locationStatus !== "locating" && <p role="status" className="basis-full text-sm text-red-800">{t(locationStatus)}</p>}
       </div>
-      {points.length ? <MapCanvas points={markers} tiles={tiles} attribution={attribution} /> : null}
+      <div ref={navigation} className="space-y-3">
+        {target && <section aria-label={t("routeTitle")} className="space-y-3 rounded-xl bg-white p-4">
+          <h2 className="font-bold">{t("routeDestination", { name: target.name })}</h2>
+          {(!destination || status === "routeUnavailable" || status === "noRoute" ||
+            locationStatus === "locationDenied" || locationStatus === "locationFailed") &&
+            <button type="button" className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold"
+              onClick={() => plan(target)}>{t(destination ? "retryRoute" : "inAppDirections")}</button>}
+          {destination && !origin && locationStatus === "locating" && <p role="status">{t("locating")}</p>}
+          {status && <p role="status" className="text-sm">{t(status)}</p>}
+          {destination && route && origin && <RouteGuide route={route} destination={destination} origin={origin} />}
+          {destination && <button type="button" onClick={() => reset(null)} className="min-h-11 text-sm underline">{t("endRoute")}</button>}
+        </section>}
+        <MapCanvas points={markers} tiles={tiles} attribution={attribution} initial={initialDestination}
+          origin={origin} focus={focus} route={route?.coordinates} fitPoints={!target} />
+      </div>
+      <p className="text-sm text-slate-600">{t("routingPrivacy")}</p>
       <section aria-label={t("savedLocations")} className="rounded-xl bg-white p-4">
         <h2 className="font-bold">{t("savedLocations")}</h2>
         {!results.length && <p className="mt-2 text-sm text-slate-600">{t(points.length ? "noMatches" : "empty")}</p>}
@@ -70,9 +89,14 @@ export function MechanicMap({ points, catalog, tiles, attribution }: {
                 {point.address && <p className="text-sm">{point.address}</p>}
                 {distance !== null && <p className="text-sm text-slate-600">{t("km", { value: format.number(distance, { maximumFractionDigits: 1 }) })}</p>}
               </div>
-              <a className="inline-flex min-h-11 items-center text-sm underline" href={mapLink(point, origin)} target="_blank" rel="noreferrer">
-                {t(origin ? "directions" : "open")}
-              </a>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => plan(point)}>
+                  {t("inAppDirections")}
+                </button>
+                <a className="inline-flex min-h-11 items-center text-sm underline" href={mapLink(point, origin)} target="_blank" rel="noreferrer">
+                  {t(origin ? "directions" : "open")}
+                </a>
+              </div>
             </li>
           ))}
         </ul>

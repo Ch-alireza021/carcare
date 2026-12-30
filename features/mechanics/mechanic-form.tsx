@@ -1,21 +1,31 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { mechanicSchema, type MechanicValues } from "./validation";
+import type { MapSettings } from "./map/map-canvas";
+import { LocationPicker } from "./map/location-picker";
+import { coordinateSchema } from "./map/route-data";
 
 const input = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
 const contacts = ["name", "phone", "whatsapp"] as const;
 
-export function MechanicForm({ catalog, mechanic }: {
+export function MechanicForm({ catalog, mechanic, map }: {
   catalog: { id: string; label: string }[];
   mechanic?: MechanicValues & { id: string };
+  map: MapSettings;
 }) {
   const t = useTranslations("mechanics");
   const ui = useTranslations("ui");
   const router = useRouter();
   const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const [showMap, setShowMap] = useState(false);
+  const [latitude, setLatitude] = useState(mechanic?.location?.latitude?.toString() ?? "");
+  const [longitude, setLongitude] = useState(mechanic?.location?.longitude?.toString() ?? "");
+  const pin = useMemo(() => latitude && longitude
+    ? coordinateSchema.safeParse({ latitude: Number(latitude), longitude: Number(longitude) }).data
+    : undefined, [latitude, longitude]);
   const endpoint = mechanic ? `/api/mechanics/${mechanic.id}` : "/api/mechanics";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +60,12 @@ export function MechanicForm({ catalog, mechanic }: {
         setFeedback(response.status === 400 ? "invalid" : "failed");
         return;
       }
-      if (!mechanic) form.reset();
+      if (!mechanic) {
+        form.reset();
+        setLatitude("");
+        setLongitude("");
+        setShowMap(false);
+      }
       setFeedback("saved");
       router.refresh();
     } catch {
@@ -96,11 +111,23 @@ export function MechanicForm({ catalog, mechanic }: {
       </label>
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="text-sm font-semibold">{t("location")}</legend>
+        <div className="space-y-2 sm:col-span-2">
+          <button type="button" aria-expanded={showMap} onClick={() => setShowMap(!showMap)}
+            className="min-h-11 rounded-lg border border-slate-400 px-3 text-sm font-semibold">
+            {t(showMap ? "hideMap" : "pickOnMap")}
+          </button>
+          {showMap && <LocationPicker map={map} pin={pin} onPick={(point) => {
+            setLatitude(point.latitude.toFixed(6));
+            setLongitude(point.longitude.toFixed(6));
+          }} />}
+        </div>
         <label className="text-sm">{t("latitude")}
-          <input name="latitude" type="number" step="any" min={-85.05} max={85.05} defaultValue={mechanic?.location?.latitude} className={input} />
+          <input name="latitude" type="number" step="any" min={-85.05} max={85.05} value={latitude}
+            onChange={(event) => setLatitude(event.target.value)} className={input} />
         </label>
         <label className="text-sm">{t("longitude")}
-          <input name="longitude" type="number" step="any" min={-180} max={180} defaultValue={mechanic?.location?.longitude} className={input} />
+          <input name="longitude" type="number" step="any" min={-180} max={180} value={longitude}
+            onChange={(event) => setLongitude(event.target.value)} className={input} />
         </label>
         <label className="text-sm sm:col-span-2">{t("address")}
           <input name="address" maxLength={300} defaultValue={mechanic?.location?.address} className={input} />
