@@ -1,17 +1,9 @@
-import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
-
-async function register(page: Page) {
-  await page.goto("/en/register");
-  await page.getByLabel("Name", { exact: true }).fill("Vehicle owner");
-  await page.getByLabel("Email", { exact: true }).fill(`driver-${randomUUID()}@example.test`);
-  await page.getByLabel("Password", { exact: true }).fill("local-e2e-password");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { registerDriver } from "./vehicle-fixture";
 
 test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, browser, baseURL }) => {
-  await register(page);
+  const origin = new URL(baseURL!).origin;
+  await registerDriver(page.request, origin);
   await page.goto("/en/vehicles");
   await expect(page.getByText("You have no vehicles yet.")).toBeVisible();
   await page.getByRole("link", { name: "Add vehicle" }).click();
@@ -39,7 +31,6 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(new RegExp(`/en/vehicles/${id}/odometer$`));
-  const origin = new URL(page.url()).origin;
   expect((await page.request.post(`/api/vehicles/${id}/odometer`, {
     headers: { origin }, data: { mileage: 34000 },
   })).status()).toBe(409);
@@ -55,7 +46,8 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   const other = await browser.newContext({ baseURL });
   try {
     const otherPage = await other.newPage();
-    await register(otherPage);
+    await registerDriver(otherPage.request, origin);
+    await otherPage.goto("/en");
     await expect(otherPage.getByRole("link", { name: /Updated roadster/ })).toHaveCount(0);
     await otherPage.goto("/en/vehicles");
     await expect(otherPage.getByText("You have no vehicles yet.")).toBeVisible();
@@ -83,4 +75,60 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   await page.getByRole("button", { name: "Delete vehicle" }).click();
   await expect(page.getByText("You have no vehicles yet.")).toBeVisible();
   expect((await page.goto(path))?.status()).toBe(404);
+});
+
+test("vehicle model suggestions follow the selected make and allow custom entries", async ({ page, baseURL }) => {
+  await registerDriver(page.request, new URL(baseURL!).origin);
+  await page.goto("/en/vehicles/new");
+  const make = page.getByLabel("Make", { exact: true });
+  const model = page.getByLabel("Model", { exact: true });
+  await make.fill("سايپا");
+  await make.press("ArrowDown");
+  await page.getByRole("button", { name: "SAIPA", exact: true }).press("Enter");
+  await expect(make).toHaveValue("SAIPA");
+  await model.fill("كوييك");
+  await page.getByRole("button", { name: "Quick", exact: true }).click();
+  await expect(model).toHaveValue("Quick");
+
+  await make.fill("Local Coachworks");
+  await expect(model).toHaveValue("");
+  await model.fill("Custom Touring");
+  await page.getByLabel("Name", { exact: true }).fill("Weekend car");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Weekend car" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit vehicle" }).click();
+  await expect(make).toHaveValue("Local Coachworks");
+  await expect(model).toHaveValue("Custom Touring");
+});
+
+test("vehicle photos are previewed and can be retried after saving", async ({ page, baseURL }) => {
+  test.skip(!process.env.BLOB_READ_WRITE_TOKEN && !(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN),
+    "Set a Blob token to enable the photo UI. This test intercepts the upload endpoint.");
+  await registerDriver(page.request, new URL(baseURL!).origin);
+  let uploads = 0;
+  const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=", "base64");
+  await page.route(/\/api\/vehicles\/[^/]+\/photo$/, async (route) => {
+    expect(route.request().method()).toBe("PUT");
+    expect(route.request().postDataBuffer()).toEqual(image);
+    uploads += 1;
+    await route.fulfill({ status: uploads === 1 ? 503 : 200, json: { ok: uploads > 1 } });
+  });
+
+  await page.goto("/en/vehicles/new");
+  await page.getByLabel("Name", { exact: true }).fill("Photo roadster");
+  await page.getByLabel("Make", { exact: true }).fill("Test make");
+  await page.getByLabel("Model", { exact: true }).fill("Test model");
+  const chooser = page.locator('input[type="file"]');
+  await chooser.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image") });
+  await expect(page.getByRole("alert").filter({ hasText: "Choose a PNG, JPEG, or WebP up to 3 MB." })).toBeVisible();
+  await chooser.setInputFiles({ name: "roadster.png", mimeType: "image/png", buffer: image });
+  await expect(page.getByRole("img", { name: "Vehicle photo" })).toHaveJSProperty("complete", true);
+  await expect.poll(() => page.getByRole("img", { name: "Vehicle photo" }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vehicle details were saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Retry photo upload" }).click();
+  await expect(page.getByRole("heading", { name: "Photo roadster" })).toBeVisible();
+  await page.goto("/en/vehicles");
+  await expect(page.getByRole("link", { name: "Photo roadster" })).toHaveCount(1);
+  expect(uploads).toBe(2);
 });

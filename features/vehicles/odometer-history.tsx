@@ -19,15 +19,15 @@ export async function OdometerHistory({ userId, vehicleId, locale, mileage }: {
   });
 
   return (
-    <section id="odometer" className="space-y-4 rounded-xl bg-white p-5">
-      <h2 className="font-bold">{t("mileageHistory")}</h2>
+    <section id="odometer" className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-bold">{t("mileageHistory")}</h2>
       <OdometerForm id={vehicleId} currentMileage={mileage} />
       {records.length ? (
         <ol className="divide-y divide-slate-200">
           {records.map((record) => (
-            <li key={record.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+            <li key={record.id} className="flex flex-wrap justify-between gap-2 py-4 text-sm">
               <strong>{number.format(record.mileage)} {t("km")}</strong>
-              <time dateTime={record.recordedAt.toISOString()}>{date.format(record.recordedAt)}</time>
+              <time className="text-slate-600" dateTime={record.recordedAt.toISOString()}>{date.format(record.recordedAt)}</time>
             </li>
           ))}
         </ol>

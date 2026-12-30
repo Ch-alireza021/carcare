@@ -1,9 +1,8 @@
-import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
-import { PageHeading } from "@/components/page-heading";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { readVehicle } from "@/features/vehicles/server/vehicles";
-import { VehicleForm } from "@/features/vehicles/vehicle-form";
+import { photoStorageEnabled } from "@/features/vehicles/server/photo";
+import { VehicleEditor } from "@/features/vehicles/vehicle-editor";
 import { vehicleIdSchema } from "@/features/vehicles/validation";
 
 export default async function EditVehiclePage({ params }: PageProps<"/[locale]/vehicles/[id]/edit">) {
@@ -13,6 +12,5 @@ export default async function EditVehiclePage({ params }: PageProps<"/[locale]/v
   if (!vehicleIdSchema.safeParse(id).success) notFound();
   const vehicle = await readVehicle(user.id, id);
   if (!vehicle) notFound();
-  const t = await getTranslations("ui");
-  return <div className="space-y-5"><PageHeading>{t("editVehicle")}</PageHeading><VehicleForm vehicle={vehicle} /></div>;
+  return <VehicleEditor vehicle={vehicle} canUploadPhoto={!user.demoExpiresAt && photoStorageEnabled()} />;
 }
