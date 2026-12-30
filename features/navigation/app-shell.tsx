@@ -3,8 +3,9 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitch } from "./language-switch";
 import { sectionPath, sections } from "./sections";
+import { LogoutButton } from "@/features/auth/logout-button";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, signedIn }: { children: ReactNode; signedIn: boolean }) {
   const nav = useTranslations("nav");
   const ui = useTranslations("ui");
 
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex items-center justify-between gap-3 bg-[var(--graphite)] px-4 py-4 text-white sm:px-8">
           <Link href="/" className="text-lg font-bold text-[var(--accent)] lg:invisible">CarCare</Link>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm">{ui("login")}</Link>
+            {signedIn ? <LogoutButton /> : <Link href="/login" className="text-sm">{ui("login")}</Link>}
             <LanguageSwitch />
           </div>
         </header>
