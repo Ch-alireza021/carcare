@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  --surface: #f3f4f6;
+  --surface: #f4f6f9;
   --graphite: #181b20;
   --accent: #ff8a43;
 }
@@ -23,4 +23,8 @@ html[lang="fa"] body {
 :focus-visible {
   outline: 2px solid #c44a0b;
   outline-offset: 3px;
+}
+
+html:has(#mobile-navigation[open]) {
+  overflow: hidden;
 }

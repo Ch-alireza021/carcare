@@ -7,6 +7,7 @@ import { mechanicSchema, type MechanicValues } from "./validation";
 import type { MapSettings } from "./map/map-canvas";
 import { LocationPicker } from "./map/location-picker";
 import { coordinateSchema } from "./map/route-data";
+import { usePinAddress } from "./map/use-pin-address";
 
 const input = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
 const contacts = ["name", "phone", "whatsapp"] as const;
@@ -23,6 +24,8 @@ export function MechanicForm({ catalog, mechanic, map }: {
   const [showMap, setShowMap] = useState(false);
   const [latitude, setLatitude] = useState(mechanic?.location?.latitude?.toString() ?? "");
   const [longitude, setLongitude] = useState(mechanic?.location?.longitude?.toString() ?? "");
+  const { address: streetAddress, status: addressStatus, lookup, change, invalidate } =
+    usePinAddress(mechanic?.location?.address ?? "");
   const pin = useMemo(() => latitude && longitude
     ? coordinateSchema.safeParse({ latitude: Number(latitude), longitude: Number(longitude) }).data
     : undefined, [latitude, longitude]);
@@ -30,6 +33,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (addressStatus === "locatingAddress") return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const latitude = values.get("latitude");
@@ -64,6 +68,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
         form.reset();
         setLatitude("");
         setLongitude("");
+        change("");
         setShowMap(false);
       }
       setFeedback("saved");
@@ -119,25 +124,32 @@ export function MechanicForm({ catalog, mechanic, map }: {
           {showMap && <LocationPicker map={map} pin={pin} onPick={(point) => {
             setLatitude(point.latitude.toFixed(6));
             setLongitude(point.longitude.toFixed(6));
+            lookup(point);
           }} />}
         </div>
         <label className="text-sm">{t("latitude")}
           <input name="latitude" type="number" step="any" min={-85.05} max={85.05} value={latitude}
-            onChange={(event) => setLatitude(event.target.value)} className={input} />
+            onChange={(event) => { setLatitude(event.target.value); invalidate(); }} className={input} />
         </label>
         <label className="text-sm">{t("longitude")}
           <input name="longitude" type="number" step="any" min={-180} max={180} value={longitude}
-            onChange={(event) => setLongitude(event.target.value)} className={input} />
+            onChange={(event) => { setLongitude(event.target.value); invalidate(); }} className={input} />
         </label>
         <label className="text-sm sm:col-span-2">{t("address")}
-          <input name="address" maxLength={300} defaultValue={mechanic?.location?.address} className={input} />
+          <input name="address" maxLength={300} value={streetAddress} onChange={(event) => change(event.target.value)} className={input} />
         </label>
+        {addressStatus && <p role="status" className="text-sm text-slate-700 sm:col-span-2">{t(addressStatus)}</p>}
+        {!showMap && pin && <button type="button" onClick={() => lookup(pin)} disabled={addressStatus === "locatingAddress"}
+          className="min-h-11 justify-self-start text-sm font-semibold underline sm:col-span-2">{t("findAddress")}</button>}
+        {(showMap || pin) && <p className="text-xs text-slate-600 sm:col-span-2">
+          {t("addressProvider")} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">© OpenStreetMap</a>
+        </p>}
       </fieldset>
       <label className="block text-sm">{t("notes")}
         <textarea name="notes" rows={2} maxLength={2000} defaultValue={mechanic?.notes} className={input} />
       </label>
       <div className="flex flex-wrap gap-3">
-        <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
+        <button disabled={feedback === "saving" || addressStatus === "locatingAddress"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold disabled:opacity-60">
           {ui(feedback === "saving" ? "saving" : "save")}
         </button>
         {mechanic && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}

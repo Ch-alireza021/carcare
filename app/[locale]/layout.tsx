@@ -4,15 +4,19 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { RegisterWorker } from "@/features/pwa/register-worker";
+import { siteName } from "@/features/navigation/site-name";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/vazirmatn";
 import "../globals.css";
 
-export const metadata: Metadata = {
-  title: "CarCare",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/carcare-192.png", apple: "/icons/carcare-192.png" },
-};
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: siteName(locale),
+    manifest: "/manifest.webmanifest",
+    icons: { icon: "/icons/carcare-192.png", apple: "/icons/carcare-192.png" },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#181b20", viewportFit: "cover" };
 

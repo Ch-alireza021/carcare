@@ -139,6 +139,10 @@
     "overdue": "Replacement overdue"
   },
   "mechanicMap": {
+    "externalDirections": "Open route in another maps app",
+    "neshan": "Neshan",
+    "balad": "Balad",
+    "googleMaps": "Google Maps",
     "myPosition": "My position",
     "pickCenter": "Select map center",
     "stopLocation": "Stop sharing location",
@@ -191,6 +195,10 @@
     "open": "Open on map"
   },
   "mechanics": {
+    "locatingAddress": "Finding the selected point’s address…",
+    "findAddress": "Find address for coordinates",
+    "addressUnavailable": "No address was found for this point. You can enter it manually.",
+    "addressProvider": "The selected point is sent to Photon to look up its address using data from",
     "pickOnMap": "Choose on map",
     "hideMap": "Hide map",
     "pickHint": "Tap the map to place the pin, or move the map and select its center.",
@@ -268,6 +276,16 @@
     "waiting_for_parts": "Waiting for parts",
     "completed": "Completed",
     "cancelled": "Cancelled"
+  },
+  "shell": {
+    "garage": "Garage",
+    "services": "Service providers",
+    "management": "Management",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "skip": "Skip to main content"
   },
   "nav": {
     "dashboard": "Dashboard",

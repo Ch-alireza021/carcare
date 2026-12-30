@@ -26,14 +26,30 @@ test("the app serves a localized offline page without storing private caches", a
 });
 
 test("the bilingual shell fits phone, tablet, and desktop widths", async ({ page }) => {
-  for (const width of [320, 768, 1280]) {
+  for (const width of [320, 375, 420, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [locale, direction] of [["fa", "rtl"], ["en", "ltr"]]) {
+    for (const [locale, direction, name] of [["fa", "rtl", "ماشین من"], ["en", "ltr", "My Car"]]) {
       await page.goto(`/${locale}/more`);
       await expect(page.locator("html")).toHaveAttribute("dir", direction);
+      await expect(page).toHaveTitle(name);
+      const header = page.getByRole("banner");
+      const title = header.getByRole("link", { name, exact: true });
+      await expect(title).toBeVisible();
+      const headerBox = (await header.boundingBox())!;
+      const titleBox = (await title.boundingBox())!;
+      expect(titleBox.x + titleBox.width / 2).toBeCloseTo(headerBox.x + headerBox.width / 2, 0);
+      const startBox = (await header.locator(":scope > div").first().boundingBox())!;
+      const endBox = (await header.locator(":scope > div").last().boundingBox())!;
+      const [leftBox, rightBox] = direction === "rtl" ? [endBox, startBox] : [startBox, endBox];
+      expect(leftBox.x + leftBox.width).toBeLessThanOrEqual(titleBox.x);
+      expect(rightBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const activeNav = width < 768 ? page.locator("nav.fixed") : page.locator("aside nav");
       await expect(activeNav).toBeVisible();
+      if (width >= 768) {
+        const sidebarColor = await page.locator("aside").evaluate((element) => getComputedStyle(element).backgroundColor);
+        await expect(header).toHaveCSS("background-color", sidebarColor);
+      }
     }
   }
 });
