@@ -277,6 +277,16 @@
     "completed": "تکمیل‌شده",
     "cancelled": "لغوشده"
   },
+  "shell": {
+    "garage": "گاراژ",
+    "services": "مکانیک و نقشه",
+    "management": "مدیریت",
+    "openMenu": "باز کردن منو",
+    "closeMenu": "بستن منو",
+    "expandSidebar": "باز کردن سایدبار",
+    "collapseSidebar": "جمع کردن سایدبار",
+    "skip": "رفتن به محتوای اصلی"
+  },
   "nav": {
     "dashboard": "داشبورد",
     "vehicles": "خودروهای من",

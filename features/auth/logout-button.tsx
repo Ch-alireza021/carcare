@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 export function LogoutButton() {
@@ -25,9 +26,13 @@ export function LogoutButton() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      {failed && <span role="alert" className="text-xs">{t("failed")}</span>}
-      <button type="button" disabled={pending} onClick={logout} className="min-h-11 text-sm">{t("logout")}</button>
+    <div className="relative">
+      {failed && <span role="alert" className="absolute end-0 top-full z-10 mt-2 w-40 rounded-lg border border-red-200 bg-white p-2 text-xs text-red-800 shadow-sm">{t("failed")}</span>}
+      <button type="button" disabled={pending} onClick={logout}
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-slate-100 hover:bg-white/10 focus-visible:outline-[var(--accent)] disabled:opacity-60 sm:px-3">
+        <LogOut aria-hidden="true" size={17} className="rtl:scale-x-[-1]" />
+        <span className="sr-only sm:not-sr-only">{t("logout")}</span>
+      </button>
     </div>
   );
 }

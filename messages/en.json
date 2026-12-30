@@ -277,6 +277,16 @@
     "completed": "Completed",
     "cancelled": "Cancelled"
   },
+  "shell": {
+    "garage": "Garage",
+    "services": "Service providers",
+    "management": "Management",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "skip": "Skip to main content"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "vehicles": "My Vehicles",
