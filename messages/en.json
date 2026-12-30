@@ -139,6 +139,10 @@
     "overdue": "Replacement overdue"
   },
   "mechanicMap": {
+    "externalDirections": "Open route in another maps app",
+    "neshan": "Neshan",
+    "balad": "Balad",
+    "googleMaps": "Google Maps",
     "myPosition": "My position",
     "pickCenter": "Select map center",
     "stopLocation": "Stop sharing location",

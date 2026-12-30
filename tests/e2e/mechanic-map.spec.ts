@@ -88,6 +88,12 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
   expect(response.status()).toBe(201);
   expect(response.request().postDataJSON().location.address).toBe("Sample street, Tehran, workshop 12");
   const { id } = await response.json();
+  const garage = page.locator("article").filter({ has: page.getByRole("heading", { name: "Map pin garage" }) });
+  await garage.getByText("Open route in another maps app", { exact: true }).click();
+  await expect(garage.getByRole("link", { name: "Neshan" })).toHaveAttribute(
+    "href", `https://neshan.org/maps/routing/car/destination/${latitude},${longitude}`);
+  await expect(garage.getByRole("link", { name: "Balad" })).toHaveAttribute(
+    "href", `https://balad.ir/directions/driving?destination=${longitude}%2C${latitude}`);
 
   const other = await browser.newContext({ baseURL });
   try {
@@ -120,4 +126,9 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
   await expect(guidance.getByText("You are near the destination.")).toBeVisible();
   await guidance.getByRole("button", { name: "End route" }).click();
   await expect(guidance.getByText("1.4 km · about 5 min")).toHaveCount(0);
+  await guidance.getByText("Open route in another maps app", { exact: true }).click();
+  await page.route("https://www.google.com/maps/dir/**", (request) => request.fulfill({ body: "Directions" }));
+  await guidance.getByRole("link", { name: "Google Maps" }).click();
+  await expect(page).toHaveURL((url) => url.hostname === "www.google.com" &&
+    url.searchParams.get("destination") === `${latitude},${longitude}` && url.searchParams.get("travelmode") === "driving");
 });

@@ -139,6 +139,10 @@
     "overdue": "تعویض معوق"
   },
   "mechanicMap": {
+    "externalDirections": "باز کردن مسیر در مسیریاب دیگر",
+    "neshan": "نشان",
+    "balad": "بلد",
+    "googleMaps": "گوگل‌مپ",
     "myPosition": "موقعیت من",
     "pickCenter": "انتخاب مرکز نقشه",
     "stopLocation": "توقف نمایش موقعیت",

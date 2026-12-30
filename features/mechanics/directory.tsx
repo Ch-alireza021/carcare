@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { ExternalDirections } from "./map/external-directions";
 import { MechanicForm } from "./mechanic-form";
 import { readDirectory } from "./server/mechanics";
 import { mapSettings } from "./server/map-settings";
@@ -35,6 +36,7 @@ export async function MechanicDirectory({ userId }: { userId: string }) {
             {record.phone && <a className="inline-flex min-h-11 items-center text-sm underline" href={`tel:${record.phone.replace(/[^+\d]/g, "")}`}>{t("call")}</a>}
             {record.whatsapp && <a className="inline-flex min-h-11 items-center text-sm underline" href={`https://wa.me/${record.whatsapp.replace(/^\+/, "")}`} target="_blank" rel="noreferrer">{t("whatsapp")}</a>}
           </div>
+          {record.location && <ExternalDirections destination={record.location} />}
           <details>
             <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
             <div className="mt-3"><MechanicForm catalog={catalog} map={map} mechanic={{

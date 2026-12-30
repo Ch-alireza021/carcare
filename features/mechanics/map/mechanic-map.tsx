@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { distanceKm, mapLink } from "./geo";
 import { MapCanvas, type MapPoint } from "./map-canvas";
 import { RouteGuide } from "./route-guide";
+import { ExternalDirections } from "./external-directions";
 import { useDrivingRoute } from "./use-driving-route";
 import { useLocation } from "./use-location";
 
@@ -72,6 +73,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
           {status && <p role="status" className="text-sm">{t(status)}</p>}
           {destination && route && origin && <RouteGuide route={route} destination={destination} origin={origin} />}
           {destination && <button type="button" onClick={() => reset(null)} className="min-h-11 text-sm underline">{t("endRoute")}</button>}
+          <ExternalDirections destination={target} />
         </section>}
         <MapCanvas points={markers} tiles={tiles} attribution={attribution} initial={initialDestination}
           origin={origin} focus={focus} route={route?.coordinates} fitPoints={!target} />
@@ -83,7 +85,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
         {!points.length && <Link href="/mechanics" className="mt-3 inline-block underline">{t("directory")}</Link>}
         <ul className="divide-y divide-slate-200">
           {results.map(({ point, distance }) => (
-            <li key={point.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={point.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
               <div>
                 <h3 className="font-semibold">{point.name}</h3>
                 {point.address && <p className="text-sm">{point.address}</p>}
@@ -97,6 +99,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
                   {t(origin ? "directions" : "open")}
                 </a>
               </div>
+              {target?.id !== point.id && <div className="basis-full"><ExternalDirections destination={point} /></div>}
             </li>
           ))}
         </ul>
