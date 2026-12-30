@@ -1,4 +1,27 @@
 {
+  "documents": {
+    "add": "افزودن مدرک",
+    "edit": "ویرایش مدرک",
+    "delete": "حذف مدرک",
+    "confirmDelete": "این مدرک حذف شود؟",
+    "title": "عنوان مدرک",
+    "kind": "نوع مدرک",
+    "expires": "تاریخ انقضا",
+    "insurance": "بیمه",
+    "registration": "کارت خودرو",
+    "inspection": "معاینه فنی",
+    "purchase": "مدرک خرید",
+    "repair_invoice": "فاکتور تعمیر",
+    "other": "سایر",
+    "expiryDate": "انقضا در {date}",
+    "expired": "منقضی‌شده",
+    "expiring": "نزدیک انقضا",
+    "empty": "برای این خودرو مدرکی ثبت نشده است.",
+    "file": "فایل خصوصی تا ۳ مگابایت",
+    "upload": "بارگذاری مدرک",
+    "invalidFile": "یک تصویر PNG، JPEG، WebP یا PDF تا ۳ مگابایت انتخاب کنید.",
+    "previewFile": "باز کردن مدرک خصوصی"
+  },
   "parts": {
     "add": "افزودن قطعه",
     "edit": "ویرایش قطعه",

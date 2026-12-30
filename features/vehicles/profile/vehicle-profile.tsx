@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/features/auth/server/session";
 import { VehicleRepairs } from "@/features/repairs/vehicle-repairs";
 import { VehicleMaintenance } from "@/features/maintenance/vehicle-maintenance";
 import { VehicleParts } from "@/features/parts/vehicle-parts";
+import { VehicleDocuments } from "@/features/documents/vehicle-documents";
 import { Link } from "@/i18n/navigation";
 import { OdometerHistory } from "../odometer-history";
 import { readVehicle } from "../server/vehicles";
@@ -23,7 +24,6 @@ export async function VehicleProfile({ id, locale, section }: {
   const vehicle = await readVehicle(user.id, id);
   if (!vehicle) notFound();
 
-  const t = await getTranslations("ui");
   const nav = await getTranslations("nav");
   return (
     <div className="space-y-5">
@@ -40,12 +40,7 @@ export async function VehicleProfile({ id, locale, section }: {
       {section === "repairs" && <VehicleRepairs userId={user.id} vehicleId={id} />}
       {section === "maintenance" && <VehicleMaintenance userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
       {section === "parts" && <VehicleParts userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
-      {section === "documents" && (
-        <section className="space-y-2 rounded-xl bg-white p-5">
-          <h2 className="font-bold">{nav(section)}</h2>
-          <p className="text-sm text-slate-600">{t("pending")}</p>
-        </section>
-      )}
+      {section === "documents" && <VehicleDocuments userId={user.id} vehicleId={id} />}
     </div>
   );
 }

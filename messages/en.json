@@ -1,4 +1,27 @@
 {
+  "documents": {
+    "add": "Add document",
+    "edit": "Edit document",
+    "delete": "Delete document",
+    "confirmDelete": "Delete this document?",
+    "title": "Document title",
+    "kind": "Document type",
+    "expires": "Expiration date",
+    "insurance": "Insurance",
+    "registration": "Vehicle registration",
+    "inspection": "Inspection",
+    "purchase": "Purchase",
+    "repair_invoice": "Repair invoice",
+    "other": "Other",
+    "expiryDate": "Expires on {date}",
+    "expired": "Expired",
+    "expiring": "Expiring soon",
+    "empty": "No documents recorded for this vehicle.",
+    "file": "Private file (up to 3 MB)",
+    "upload": "Upload document",
+    "invalidFile": "Choose a PNG, JPEG, WebP or PDF up to 3 MB.",
+    "previewFile": "Open private document"
+  },
   "parts": {
     "add": "Add part",
     "edit": "Edit part",
