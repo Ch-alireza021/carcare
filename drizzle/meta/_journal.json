@@ -22,6 +22,13 @@
       "when": 1798635665567,
       "tag": "0002_notification_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798645985414,
+      "tag": "0003_auth_security",
+      "breakpoints": true
     }
   ]
 }

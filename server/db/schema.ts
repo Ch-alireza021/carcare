@@ -33,6 +33,12 @@ export const users = pgTable("users", {
   ...timestamps(),
 });
 
+export const authRateLimits = pgTable("auth_rate_limits", {
+  key: text().primaryKey(),
+  attempts: integer().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+}, (table) => [index().on(table.expiresAt)]);
+
 export const userSettings = pgTable("user_settings", {
   id: uuid().defaultRandom().primaryKey(),
   userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
