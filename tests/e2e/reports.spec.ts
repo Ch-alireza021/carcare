@@ -49,12 +49,12 @@ test("PDF and Excel exports support Persian and include only the signed-in accou
 
     await page.getByRole("link", { name: "فارسی" }).click();
     await expect(page).toHaveURL(/\/fa\/reports\?kind=expenses$/);
-    const pdfDownload = page.waitForEvent("download");
-    await page.getByRole("link", { name: "دانلود PDF" }).click();
-    expect((await pdfDownload).suggestedFilename()).toBe("carcare-expenses.pdf");
-    const pdf = await page.request.get("/api/reports/pdf?kind=expenses&locale=fa");
+    const pdfLink = page.getByRole("link", { name: "دانلود PDF" });
+    await expect(pdfLink).toHaveAttribute("href", "/api/reports/pdf?kind=expenses&locale=fa");
+    const pdf = await page.request.get((await pdfLink.getAttribute("href"))!);
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    expect(pdf.headers()["content-disposition"]).toBe('attachment; filename="carcare-expenses.pdf"');
     const bytes = await pdf.body();
     expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
     expect(bytes.subarray(-20).toString()).toContain("%%EOF");
