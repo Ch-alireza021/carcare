@@ -7,6 +7,7 @@ async function accessDocument(request: Request, { params }: RouteContext<"/api/v
   const { id, documentId } = await params;
   const access = await vehicleRequestAccess(request, id);
   if (access instanceof Response) return access;
+  if (request.method === "PUT" && access.user.demoExpiresAt) return new Response(null, { status: 403 });
   if (!vehicleIdSchema.safeParse(documentId).success || !(await canAccessDocument(access.user.id, id, documentId))) {
     return new Response(null, { status: 404 });
   }

@@ -25,6 +25,7 @@ export async function VehicleProfile({ id, locale, section }: {
   if (!vehicle) notFound();
 
   const nav = await getTranslations("nav");
+  const allowFiles = !user.demoExpiresAt;
   return (
     <div className="space-y-5">
       <Link href="/vehicles" className="text-sm underline">{nav("vehicles")}</Link>
@@ -32,15 +33,15 @@ export async function VehicleProfile({ id, locale, section }: {
       <ProfileNavigation id={id} active={section} />
       {section === "overview" && (
         <>
-          <VehicleOverview vehicle={vehicle} />
+          <VehicleOverview vehicle={vehicle} allowFiles={allowFiles} />
           <VehicleActivity userId={user.id} vehicleId={id} locale={locale === "en" ? "en" : "fa"} />
         </>
       )}
       {section === "odometer" && <OdometerHistory userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />}
-      {section === "repairs" && <VehicleRepairs userId={user.id} vehicleId={id} />}
+      {section === "repairs" && <VehicleRepairs userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
       {section === "maintenance" && <VehicleMaintenance userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
       {section === "parts" && <VehicleParts userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
-      {section === "documents" && <VehicleDocuments userId={user.id} vehicleId={id} />}
+      {section === "documents" && <VehicleDocuments userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
     </div>
   );
 }

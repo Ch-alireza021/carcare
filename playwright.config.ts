@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: {
     command: `npm run db:migrate && npm run start -- --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/api/health`,
-    env: { DATABASE_URL: databaseUrl, DATABASE_MIGRATION_URL: databaseUrl, CRON_SECRET: testCronSecret },
+    env: { DATABASE_URL: databaseUrl, DATABASE_MIGRATION_URL: databaseUrl, CRON_SECRET: testCronSecret, DEMO_ENABLED: "true" },
     timeout: 120_000,
   },
 });

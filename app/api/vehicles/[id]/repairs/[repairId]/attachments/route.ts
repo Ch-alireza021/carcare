@@ -9,6 +9,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/vehi
   const { id, repairId } = await params;
   const access = await vehicleRequestAccess(request, id);
   if (access instanceof Response) return access;
+  if (access.user.demoExpiresAt) return new Response(null, { status: 403 });
   if (!vehicleIdSchema.safeParse(repairId).success) return new Response(null, { status: 404 });
   if (!photoStorageEnabled()) return new Response(null, { status: 503 });
 

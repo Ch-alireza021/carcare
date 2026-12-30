@@ -7,7 +7,7 @@ import { DocumentForm } from "./document-form";
 import { DocumentUpload } from "./document-upload";
 import { readVehicleDocuments } from "./server/documents";
 
-export async function VehicleDocuments({ userId, vehicleId }: { userId: string; vehicleId: string }) {
+export async function VehicleDocuments({ userId, vehicleId, allowFiles }: { userId: string; vehicleId: string; allowFiles: boolean }) {
   const locale = await getLocale();
   const [t, records, preferences] = await Promise.all([
     getTranslations("documents"), readVehicleDocuments(userId, vehicleId),
@@ -15,7 +15,7 @@ export async function VehicleDocuments({ userId, vehicleId }: { userId: string; 
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const soon = addDays(today, 30);
-  const filesEnabled = photoStorageEnabled();
+  const filesEnabled = allowFiles && photoStorageEnabled();
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium", calendar: preferences.calendar === "jalali" ? "persian" : "gregory", timeZone: "UTC",
   });
