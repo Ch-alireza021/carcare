@@ -1,0 +1,122 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { mechanicSchema, type MechanicValues } from "./validation";
+
+const input = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
+const contacts = ["name", "phone", "whatsapp"] as const;
+
+export function MechanicForm({ catalog, mechanic }: {
+  catalog: { id: string; label: string }[];
+  mechanic?: MechanicValues & { id: string };
+}) {
+  const t = useTranslations("mechanics");
+  const ui = useTranslations("ui");
+  const router = useRouter();
+  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const endpoint = mechanic ? `/api/mechanics/${mechanic.id}` : "/api/mechanics";
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const latitude = values.get("latitude");
+    const longitude = values.get("longitude");
+    const address = values.get("address");
+    const result = mechanicSchema.safeParse({
+      name: values.get("name"), phone: values.get("phone"), whatsapp: values.get("whatsapp"),
+      favorite: values.get("favorite") === "on", notes: values.get("notes"),
+      specialties: values.getAll("specialties"),
+      location: latitude || longitude || address ? {
+        address, latitude: latitude ? Number(latitude) : null, longitude: longitude ? Number(longitude) : null,
+      } : null,
+    });
+
+    if (!result.success) {
+      setFeedback("invalid");
+      return;
+    }
+    setFeedback("saving");
+
+    try {
+      const response = await fetch(endpoint, {
+        method: mechanic ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(result.data),
+      });
+      if (!response.ok) {
+        setFeedback(response.status === 400 ? "invalid" : "failed");
+        return;
+      }
+      if (!mechanic) form.reset();
+      setFeedback("saved");
+      router.refresh();
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(t("confirmDelete"))) return;
+    setFeedback("saving");
+    try {
+      if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      router.refresh();
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  return (
+    <form className="space-y-4" aria-label={t(mechanic ? "edit" : "add")} onSubmit={submit}>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {contacts.map((field) => (
+          <label key={field} className="text-sm">{t(field)}
+            <input name={field} type={field === "name" ? "text" : "tel"} required={field === "name"}
+              dir={field === "name" ? undefined : "ltr"} maxLength={field === "name" ? 120 : 30}
+              defaultValue={mechanic?.[field] ?? ""} className={input} />
+          </label>
+        ))}
+      </div>
+      <fieldset>
+        <legend className="mb-1 text-sm font-semibold">{t("specialties")}</legend>
+        <div className="grid gap-1 sm:grid-cols-2">
+          {catalog.map((item) => (
+            <label key={item.id} className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" name="specialties" value={item.id} defaultChecked={mechanic?.specialties.includes(item.id)} />
+              {item.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" name="favorite" defaultChecked={mechanic?.favorite} />{t("favorite")}
+      </label>
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="text-sm font-semibold">{t("location")}</legend>
+        <label className="text-sm">{t("latitude")}
+          <input name="latitude" type="number" step="any" min={-85.05} max={85.05} defaultValue={mechanic?.location?.latitude} className={input} />
+        </label>
+        <label className="text-sm">{t("longitude")}
+          <input name="longitude" type="number" step="any" min={-180} max={180} defaultValue={mechanic?.location?.longitude} className={input} />
+        </label>
+        <label className="text-sm sm:col-span-2">{t("address")}
+          <input name="address" maxLength={300} defaultValue={mechanic?.location?.address} className={input} />
+        </label>
+      </fieldset>
+      <label className="block text-sm">{t("notes")}
+        <textarea name="notes" rows={2} maxLength={2000} defaultValue={mechanic?.notes} className={input} />
+      </label>
+      <div className="flex flex-wrap gap-3">
+        <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
+          {ui(feedback === "saving" ? "saving" : "save")}
+        </button>
+        {mechanic && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
+      </div>
+      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
+      {(feedback === "invalid" || feedback === "failed") && <p role="alert">{t(feedback)}</p>}
+    </form>
+  );
+}
