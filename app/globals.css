@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --surface: #f3f4f6;
+  --graphite: #181b20;
+  --accent: #ff8a43;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--graphite);
+  font-family: "Inter Variable", sans-serif;
+}
+
+html[lang="fa"] body {
+  font-family: "Vazirmatn Variable", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #c44a0b;
+  outline-offset: 3px;
+}
