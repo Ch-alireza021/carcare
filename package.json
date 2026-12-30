@@ -19,6 +19,7 @@
     "@fontsource-variable/vazirmatn": "^5",
     "@vercel/blob": "^3.0.1",
     "drizzle-orm": "^0.45.4",
+    "maplibre-gl": "^6.23.1",
     "next": "16.4.6",
     "next-intl": "4.16.2",
     "postgres": "^4.2.0",
