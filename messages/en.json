@@ -1,4 +1,19 @@
 {
+  "landing": {
+    "title": "Keep your car’s records in one place",
+    "description": "Track repairs and mileage, see what your car costs, and know when service or insurance is due.",
+    "tryDemo": "Try the demo",
+    "demoLoading": "Preparing the demo…",
+    "demoError": "The demo could not start. Try again.",
+    "demoRateLimited": "Too many demo sessions started. Try again in 15 minutes.",
+    "demoNotice": "You’re using sample data in your own two-hour demo. Use fictional information. File uploads are disabled.",
+    "maintenanceTitle": "Service and renewals",
+    "maintenanceDescription": "Keep maintenance, insurance and inspection dates together and see what’s due next.",
+    "expensesTitle": "Ownership costs",
+    "expensesDescription": "Log repairs and running costs and compare spending by car and time period.",
+    "reportsTitle": "Portable records",
+    "reportsDescription": "Export vehicle history to PDF or Excel for your own records."
+  },
   "reports": {
     "maintenance": "Service history",
     "repairs": "Repair history",

@@ -35,6 +35,7 @@ export async function PUT(request: Request, { params }: RouteContext<"/api/vehic
   const { id } = await params;
   const access = await authorize(id);
   if (access instanceof Response) return access;
+  if (access.user.demoExpiresAt) return Response.json({ error: "forbidden" }, { status: 403 });
   if (!photoStorageEnabled()) return Response.json({ error: "storageUnavailable" }, { status: 503 });
   const photo = await readPhotoInput(request);
   if (!photo) return Response.json({ error: "invalidPhoto" }, { status: 400 });

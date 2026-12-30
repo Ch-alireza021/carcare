@@ -6,7 +6,7 @@ import { photoStorageEnabled } from "@/features/vehicles/server/photo";
 import { listRepairAttachments } from "./server/attachments";
 import { RepairAttachmentForm } from "./attachment-form";
 
-export async function VehicleRepairs({ userId, vehicleId }: { userId: string; vehicleId: string }) {
+export async function VehicleRepairs({ userId, vehicleId, allowFiles }: { userId: string; vehicleId: string; allowFiles: boolean }) {
   const locale = await getLocale();
   const [t, records, preferences] = await Promise.all([
     getTranslations("repairs"),
@@ -14,7 +14,7 @@ export async function VehicleRepairs({ userId, vehicleId }: { userId: string; ve
     readPreferences(userId, locale === "en" ? "en" : "fa"),
   ]);
   const ui = await getTranslations("ui");
-  const filesEnabled = photoStorageEnabled();
+  const filesEnabled = allowFiles && photoStorageEnabled();
   const files = filesEnabled ? await listRepairAttachments(userId, vehicleId) : [];
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium", calendar: preferences.calendar === "jalali" ? "persian" : "gregory", timeZone: "UTC",

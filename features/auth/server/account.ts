@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { z } from "zod";
 import type { credentialsSchema, registrationSchema } from "../validation";
 import { getDatabase } from "@/server/db";
@@ -35,7 +35,7 @@ export async function registerAccount(input: z.infer<typeof registrationSchema>,
 export async function signIn(input: z.infer<typeof credentialsSchema>) {
   const db = getDatabase();
   const [user] = await db.select({ id: users.id, passwordHash: users.passwordHash })
-    .from(users).where(eq(users.email, input.email)).limit(1);
+    .from(users).where(and(eq(users.email, input.email), isNull(users.demoExpiresAt))).limit(1);
   const valid = await verifyPassword(input.password, user?.passwordHash);
   if (!valid || !user) return false;
 

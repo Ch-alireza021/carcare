@@ -30,8 +30,9 @@ export const users = pgTable("users", {
   email: text().notNull().unique(),
   name: text().notNull(),
   passwordHash: text().notNull(),
+  demoExpiresAt: timestamp({ withTimezone: true }),
   ...timestamps(),
-});
+}, (table) => [index().on(table.demoExpiresAt).where(sql`${table.demoExpiresAt} is not null`)]);
 
 export const authRateLimits = pgTable("auth_rate_limits", {
   key: text().primaryKey(),

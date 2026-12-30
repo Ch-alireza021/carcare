@@ -12,9 +12,8 @@ function tokenHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export function prepareSession(userId: string) {
+export function prepareSession(userId: string, expiresAt = new Date(Date.now() + lifetime * 1000)) {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + lifetime * 1000);
   return { token, data: { userId, tokenHash: tokenHash(token), expiresAt } };
 }
 
@@ -33,7 +32,7 @@ export async function getCurrentUser() {
   if (!token || !/^[\w-]{43}$/.test(token)) return null;
 
   const [user] = await getDatabase()
-    .select({ id: users.id, name: users.name, email: users.email })
+    .select({ id: users.id, name: users.name, email: users.email, demoExpiresAt: users.demoExpiresAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, tokenHash(token)), gt(sessions.expiresAt, new Date())))

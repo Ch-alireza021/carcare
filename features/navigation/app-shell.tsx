@@ -5,9 +5,10 @@ import { LanguageSwitch } from "./language-switch";
 import { sectionPath, sections } from "./sections";
 import { LogoutButton } from "@/features/auth/logout-button";
 
-export function AppShell({ children, signedIn }: { children: ReactNode; signedIn: boolean }) {
+export function AppShell({ children, signedIn, demo }: { children: ReactNode; signedIn: boolean; demo: boolean }) {
   const nav = useTranslations("nav");
   const ui = useTranslations("ui");
+  const landing = useTranslations("landing");
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -30,7 +31,10 @@ export function AppShell({ children, signedIn }: { children: ReactNode; signedIn
             <LanguageSwitch />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8 lg:px-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8 lg:px-8">
+          {demo && <p className="mb-4 rounded-lg bg-orange-100 px-4 py-3 text-sm text-slate-900">{landing("demoNotice")}</p>}
+          {children}
+        </main>
       </div>
 
       <nav aria-label={ui("menu")} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">

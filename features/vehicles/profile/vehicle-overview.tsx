@@ -8,12 +8,12 @@ import { VehiclePhotoForm } from "../vehicle-photo-form";
 
 type Vehicle = NonNullable<Awaited<ReturnType<typeof readVehicle>>>;
 
-export async function VehicleOverview({ vehicle }: { vehicle: Vehicle }) {
+export async function VehicleOverview({ vehicle, allowFiles }: { vehicle: Vehicle; allowFiles: boolean }) {
   const t = await getTranslations("ui");
   const format = await getFormatter();
   return (
     <>
-      {photoStorageEnabled() && (
+      {allowFiles && photoStorageEnabled() && (
         <section className="space-y-4 rounded-xl bg-white p-5">
           {vehicle.photoKey && <Image src={`/api/vehicles/${vehicle.id}/photo`} alt={vehicle.name} width={640} height={360} className="h-auto rounded-lg" unoptimized />}
           <VehiclePhotoForm id={vehicle.id} />
