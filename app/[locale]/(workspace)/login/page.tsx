@@ -1,5 +1,5 @@
-import { AuthPreview } from "@/features/auth/auth-preview";
+import { AuthForm } from "@/features/auth/auth-form";
 
 export default function LoginPage() {
-  return <AuthPreview mode="login" />;
+  return <AuthForm mode="login" />;
 }
