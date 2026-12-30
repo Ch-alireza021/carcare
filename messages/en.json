@@ -1,0 +1,30 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "vehicles": "My Vehicles",
+    "repairs": "Repairs",
+    "maintenance": "Periodic Maintenance",
+    "mechanics": "My Mechanics",
+    "map": "Mechanic Map",
+    "parts": "Spare Parts",
+    "documents": "Vehicle Documents",
+    "expenses": "Expenses",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings"
+  },
+  "ui": {
+    "more": "More",
+    "menu": "Navigation",
+    "login": "Sign in",
+    "register": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "preview": "Account access will be available in phase 1.",
+    "dashboard": "Manage your vehicles, service history and ownership costs in one place.",
+    "pending": "This section will be available in a later phase.",
+    "garage": "Your garage",
+    "entireMenu": "All sections"
+  }
+}
