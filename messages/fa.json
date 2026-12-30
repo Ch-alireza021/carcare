@@ -1,4 +1,23 @@
 {
+  "parts": {
+    "add": "افزودن قطعه",
+    "edit": "ویرایش قطعه",
+    "delete": "حذف قطعه",
+    "confirmDelete": "این قطعه حذف شود؟",
+    "name": "نام قطعه",
+    "brand": "برند",
+    "partNumber": "شماره قطعه",
+    "repair": "تعمیر مرتبط",
+    "noRepair": "بدون تعمیر مرتبط",
+    "installedOn": "تاریخ نصب",
+    "replacementOn": "تاریخ تعویض",
+    "replacementMileage": "کیلومتر تعویض",
+    "notes": "یادداشت",
+    "empty": "برای این خودرو قطعه‌ای ثبت نشده است.",
+    "dueOn": "موعد تعویض {date}",
+    "dueMileage": "تعویض در کیلومتر {mileage}",
+    "overdue": "تعویض معوق"
+  },
   "mechanicMap": {
     "canvas": "نقشهٔ مکانیک‌های ذخیره‌شده",
     "mapUnavailable": "نقشه بارگذاری نشد. موقعیت‌های ذخیره‌شده در فهرست زیر هستند.",
@@ -105,6 +124,7 @@
     "settings": "تنظیمات"
   },
   "ui": {
+    "chooseVehicle": "یک خودرو انتخاب کنید",
     "vehicleActivity": "فعالیت‌های خودرو",
     "noVehicleActivity": "هنوز فعالیتی برای خودرو ثبت نشده است.",
     "vehicleProfile": "پروفایل خودرو",

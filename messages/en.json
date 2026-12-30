@@ -1,4 +1,23 @@
 {
+  "parts": {
+    "add": "Add part",
+    "edit": "Edit part",
+    "delete": "Delete part",
+    "confirmDelete": "Delete this part?",
+    "name": "Part name",
+    "brand": "Brand",
+    "partNumber": "Part number",
+    "repair": "Linked repair",
+    "noRepair": "No linked repair",
+    "installedOn": "Installation date",
+    "replacementOn": "Replacement date",
+    "replacementMileage": "Replacement odometer (km)",
+    "notes": "Notes",
+    "empty": "No parts recorded for this vehicle.",
+    "dueOn": "Replace by {date}",
+    "dueMileage": "Replace at {mileage} km",
+    "overdue": "Replacement overdue"
+  },
   "mechanicMap": {
     "canvas": "Map of saved mechanics",
     "mapUnavailable": "The map could not load. The saved locations are listed below.",
@@ -105,6 +124,7 @@
     "settings": "Settings"
   },
   "ui": {
+    "chooseVehicle": "Choose a vehicle",
     "vehicleActivity": "Vehicle activity",
     "noVehicleActivity": "No vehicle activity yet.",
     "vehicleProfile": "Vehicle profile",
