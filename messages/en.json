@@ -14,9 +14,18 @@
     "settings": "Settings"
   },
   "ui": {
+    "recentRepairs": "Recent repairs",
+    "noRepairs": "No repairs recorded.",
     "vehiclePhoto": "Vehicle photo",
     "uploadPhoto": "Upload photo",
     "invalidPhoto": "Choose a PNG, JPEG, or WebP up to 3 MB.",
+    "upcoming": "Upcoming services",
+    "overdue": "Overdue services",
+    "expiringDocuments": "Documents due for renewal",
+    "favoriteMechanics": "Favorite mechanics",
+    "monthlyExpenses": "Monthly expenses",
+    "noExpenses": "No expenses in the last six months.",
+    "km": "km",
     "make": "Make",
     "model": "Model",
     "modelYear": "Model year",
