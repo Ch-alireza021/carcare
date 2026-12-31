@@ -5,7 +5,7 @@
 :root {
   color-scheme: light;
   --surface: #f4f6f9;
-  --graphite: #181b20;
+  --graphite: #101925;
   --accent: #ff8a43;
 }
 
@@ -14,6 +14,50 @@ body {
   background: var(--surface);
   color: var(--graphite);
   font-family: "Inter Variable", sans-serif;
+}
+
+.workspace-backdrop {
+  background: radial-gradient(ellipse at 70% 8%, #f0f3ff 0%, #e8edf9 48%, #edf0f9 100%);
+}
+
+@layer components {
+  .workspace-panel,
+  .workspace-metric {
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 1.25rem;
+    box-shadow: 0 2px 3px rgb(23 39 84 / 7%), 0 9px 22px rgb(43 57 112 / 10%);
+  }
+
+  .workspace-panel {
+    background: linear-gradient(140deg, #fcfdff, #f3f5fc);
+  }
+
+  .workspace-metric {
+    border-width: 2px;
+  }
+}
+
+.vehicle-hero-image {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .vehicle-hero-image {
+  transform: none;
+}
+
+.vehicle-hero-shade {
+  background: linear-gradient(to right, #0d172e 32%, rgb(13 23 46 / 94%) 44%, transparent 76%);
+}
+
+[dir="rtl"] .vehicle-hero-shade {
+  background: linear-gradient(to left, #0d172e 32%, rgb(13 23 46 / 94%) 44%, transparent 76%);
+}
+
+@media (max-width: 639px) {
+  .vehicle-hero-shade,
+  [dir="rtl"] .vehicle-hero-shade {
+    background: linear-gradient(180deg, #0d172e 5%, rgb(13 23 46 / 88%) 58%, rgb(13 23 46 / 18%));
+  }
 }
 
 html[lang="fa"] body {
