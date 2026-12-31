@@ -1,14 +1,15 @@
-import { ArrowUpRight, CalendarDays, ChevronDown, Gauge, History, Search, Wrench } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Gauge, History, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { ListPagination } from "@/components/list-pagination";
+import { RecordFilterPanel } from "@/components/record-filter-panel";
+import { RecordFilterForm } from "@/components/record-filter-form";
 import { Link } from "@/i18n/navigation";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { listVehicleActivity } from "../server/activity";
-import { ActivityFilterForm } from "./activity-filter-form";
-import { activityPageSize, type ActivityFilters } from "./activity-filters";
+import { activityKinds, activityPageSize, type ActivityFilters } from "./activity-filters";
 import { vehicleSectionPath } from "./sections";
 
 const icons = { odometer: Gauge, repairs: Wrench, maintenance: CalendarDays };
-const pageLinkClass = "inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50";
 
 export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
   userId: string; vehicleId: string; locale: "fa" | "en"; filters: ActivityFilters;
@@ -21,15 +22,13 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
     dateStyle: "medium", calendar: preferences.calendar === "jalali" ? "persian" : "gregory", timeZone: "UTC",
   });
   const number = new Intl.NumberFormat(locale);
-  const path = vehicleSectionPath(vehicleId, "overview");
   const { page, ...values } = filters;
   const hasFilters = Object.values(values).some(Boolean);
 
   function pageHref(target: number) {
     const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
     if (target > 1) query.set("page", String(target));
-    const search = query.toString();
-    return `${path}${search ? `?${search}` : ""}#vehicle-activity`;
+    return `?${query}#vehicle-activity`;
   }
 
   return (
@@ -41,14 +40,13 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
         </span>
         <h2 id="vehicle-activity-title" className="text-lg font-bold">{ui("vehicleActivity")}</h2>
       </div>
-      <details open={hasFilters} className="group/filters rounded-xl border border-slate-200 bg-slate-50">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
-          <Search size={17} aria-hidden="true" />
-          <span className="flex-1">{t("filters")}</span>
-          <ChevronDown size={17} aria-hidden="true" className="group-open/filters:rotate-180" />
-        </summary>
-        <ActivityFilterForm key={JSON.stringify(values)} filters={filters} path={path} />
-      </details>
+      <RecordFilterPanel key={JSON.stringify(values)} label={t("filters")}>
+        <RecordFilterForm entries={[]} label={t("filters")}
+          search={{ name: "q", value: filters.q, label: t("search"), placeholder: t("searchPlaceholder") }}
+          dates={{ from: filters.from, to: filters.to, fromName: "from", toName: "to" }}
+          category={{ name: "kind", value: filters.kind, label: t("type"), allLabel: t("allTypes"),
+            options: activityKinds.map((value) => ({ value, label: t(value) })) }} />
+      </RecordFilterPanel>
       {!events.length ? (
         <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600">
           {hasFilters || page > 1 ? t("noMatches") : ui("noVehicleActivity")}
@@ -81,13 +79,9 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
           })}
         </ol>
       )}
-      {(page > 1 || events.length > activityPageSize) && (
-        <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-2">
-          {page > 1 && <Link href={pageHref(page - 1)} className={pageLinkClass}>{t("previous")}</Link>}
-          <span className="px-2 text-sm text-slate-600">{t("page", { page: number.format(page) })}</span>
-          {events.length > activityPageSize && <Link href={pageHref(page + 1)} className={pageLinkClass}>{t("next")}</Link>}
-        </nav>
-      )}
+      <ListPagination label={t("pagination")} status={t("page", { page: number.format(page) })}
+        previous={page > 1 ? { href: pageHref(page - 1), label: t("previous") } : undefined}
+        next={events.length > activityPageSize ? { href: pageHref(page + 1), label: t("next") } : undefined} />
     </section>
   );
 }

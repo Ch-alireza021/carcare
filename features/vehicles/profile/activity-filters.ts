@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { recordsPerPage } from "@/lib/list-pagination";
 
 export const activityKinds = ["odometer", "repairs", "maintenance"] as const;
-export const activityPageSize = 12;
+export const activityPageSize = recordsPerPage;
 
 const date = z.iso.date().refine((value) => !value.startsWith("0000-"));
 const kind = z.enum(activityKinds);

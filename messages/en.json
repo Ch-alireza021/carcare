@@ -1,4 +1,17 @@
 {
+  "recordList": {
+    "search": "Search records",
+    "searchIn": "Search {label}",
+    "filters": "Record filters",
+    "type": "Record type",
+    "allTypes": "All types",
+    "filtersIn": "Filters for {label}",
+    "noMatches": "No records match these filters.",
+    "pagination": "Record pages",
+    "page": "Page {page} of {total}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "activity": {
     "filters": "Activity filters",
     "search": "Search activity",

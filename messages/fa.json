@@ -1,4 +1,17 @@
 {
+  "recordList": {
+    "search": "جست‌وجوی سوابق",
+    "searchIn": "جست‌وجو در {label}",
+    "filters": "فیلتر سوابق",
+    "type": "نوع سابقه",
+    "allTypes": "همهٔ انواع",
+    "filtersIn": "فیلتر {label}",
+    "noMatches": "موردی مطابق این فیلترها پیدا نشد.",
+    "pagination": "صفحه‌بندی سوابق",
+    "page": "صفحهٔ {page} از {total}",
+    "previous": "صفحهٔ قبل",
+    "next": "صفحهٔ بعد"
+  },
   "activity": {
     "filters": "فیلتر فعالیت‌ها",
     "search": "جست‌وجوی فعالیت‌ها",

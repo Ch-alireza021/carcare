@@ -21,6 +21,7 @@ test("vehicle activity searches older records and filters an inclusive date rang
 
   await page.goto(`/en/vehicles/${vehicle}`);
   const activity = page.getByRole("region", { name: "Vehicle activity" });
+  await expect(activity.getByRole("listitem")).toHaveCount(10);
   await expect(activity.getByText("Starter replacement")).toHaveCount(0);
   await activity.getByRole("link", { name: "Next page" }).click();
   await expect(activity.getByText("Starter replacement")).toBeVisible();
@@ -36,10 +37,13 @@ test("vehicle activity searches older records and filters an inclusive date rang
   await expect(activity.getByRole("listitem")).toHaveCount(1);
   await expect(activity.getByText("Starter replacement")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-activity-navigation", "same-document");
+  await expect(activity.getByLabel("Search activity")).toBeHidden();
+  await activity.locator("summary").getByText("Activity filters", { exact: true }).click();
   await activity.getByLabel("From date").fill("2025-03-22");
   await activity.getByLabel("To date").fill("2025-03-22");
   await activity.getByRole("button", { name: "Apply filters" }).click();
   await expect(activity.getByText("No activity matches these filters.")).toBeVisible();
+  await activity.locator("summary").getByText("Activity filters", { exact: true }).click();
   await activity.getByRole("link", { name: "Clear filters" }).click();
   await expect(activity.getByLabel("Search activity")).toBeHidden();
   await activity.locator("summary").getByText("Activity filters", { exact: true }).click();
