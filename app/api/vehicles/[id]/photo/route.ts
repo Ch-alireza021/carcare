@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/features/auth/server/session";
 import {
-  getVehiclePhoto, photoStorageEnabled, readPhotoInput, replaceVehiclePhoto,
+  getVehiclePhoto, readPhotoInput, replaceVehiclePhoto,
 } from "@/features/vehicles/server/photo";
 import { readVehicle } from "@/features/vehicles/server/vehicles";
 import { vehicleIdSchema } from "@/features/vehicles/validation";
@@ -19,12 +19,11 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/vehi
   const access = await authorize(id);
   if (access instanceof Response) return access;
   if (!access.vehicle.photoKey) return new Response(null, { status: 404 });
-  if (!photoStorageEnabled()) return new Response(null, { status: 503 });
-
-  const result = await getVehiclePhoto(access.vehicle.photoKey);
-  if (!result || result.statusCode !== 200) return new Response(null, { status: 404 });
-  return new Response(result.stream, { headers: {
-    "content-type": result.blob.contentType,
+  const result = await getVehiclePhoto(id, access.vehicle.photoKey);
+  if (result === "storageUnavailable") return new Response(null, { status: 503 });
+  if (!result) return new Response(null, { status: 404 });
+  return new Response(result.body, { headers: {
+    "content-type": result.contentType,
     "cache-control": "private, no-store",
     "x-content-type-options": "nosniff",
   } });
@@ -36,7 +35,6 @@ export async function PUT(request: Request, { params }: RouteContext<"/api/vehic
   const access = await authorize(id);
   if (access instanceof Response) return access;
   if (access.user.demoExpiresAt) return Response.json({ error: "forbidden" }, { status: 403 });
-  if (!photoStorageEnabled()) return Response.json({ error: "storageUnavailable" }, { status: 503 });
   const photo = await readPhotoInput(request);
   if (!photo) return Response.json({ error: "invalidPhoto" }, { status: 400 });
 

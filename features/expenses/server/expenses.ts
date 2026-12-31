@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gte, isNull, lte, min, sql, sum } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lte, min, sql, sum } from "drizzle-orm";
 import { activeVehicles } from "@/features/vehicles/server/vehicles";
 import { getDatabase } from "@/server/db";
 import { expenses, vehicleOdometerLogs, vehicles } from "@/server/db/schema";
@@ -24,8 +24,8 @@ export async function readExpenses(userId: string, { vehicleId, category, period
     : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
 
   const [records, [stats], history, readings] = await Promise.all([
-    db.select().from(expenses).where(scope).orderBy(desc(expenses.occurredOn), desc(expenses.createdAt)).limit(100),
-    db.select({ count: count(), amount: sum(expenses.amountRials) }).from(expenses).where(scope),
+    db.select().from(expenses).where(scope).orderBy(desc(expenses.occurredOn), desc(expenses.createdAt), desc(expenses.id)),
+    db.select({ amount: sum(expenses.amountRials) }).from(expenses).where(scope),
     db.select({ period: periodKey, amount: sum(expenses.amountRials) }).from(expenses)
       .where(and(scope, gte(expenses.occurredOn, start.toISOString().slice(0, 10)), lte(expenses.occurredOn, now.toISOString().slice(0, 10))))
       .groupBy(periodKey).orderBy(periodKey),
@@ -37,7 +37,7 @@ export async function readExpenses(userId: string, { vehicleId, category, period
   const amount = BigInt(stats.amount ?? 0);
   const measured = readings[0];
   const distance = measured?.initial != null ? measured.current - measured.initial : 0;
-  return { records, count: stats.count, amount, history, distance, perKm: distance > 0 ? amount / BigInt(distance) : null };
+  return { records, amount, history, distance, perKm: distance > 0 ? amount / BigInt(distance) : null };
 }
 
 export function saveExpense(userId: string, input: ExpenseValues, id?: string): Promise<{ id: string } | "invalid" | "notFound"> {

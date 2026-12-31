@@ -5,7 +5,7 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   const origin = baseURL!;
   await registerDriver(page.request, origin);
   await page.goto("/en/mechanics");
-  await page.getByText("Add mechanic", { exact: true }).click();
+  await page.getByRole("button", { name: "Add mechanic", exact: true }).click();
   const form = page.getByRole("form", { name: "Add mechanic" });
   const engine = await form.getByLabel("Engine mechanic").getAttribute("value");
   const brakes = await form.getByLabel("Brake specialist").getAttribute("value");
@@ -33,6 +33,7 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   const results = page.getByRole("region", { name: "Saved locations" });
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toBeVisible();
   await expect(results.getByRole("heading", { name: "Distant garage" })).toBeVisible();
+  await page.locator("summary").getByText("Filters for Saved locations", { exact: true }).click();
   await page.getByLabel("Filter by specialty").selectOption({ label: "Brake specialist" });
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toHaveCount(0);
   await page.getByLabel("Filter by specialty").selectOption("");
@@ -65,7 +66,7 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
     body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1sAAAAASUVORK5CYII=", "base64"),
   }));
   await page.goto("/en/mechanics");
-  await page.getByText("Add mechanic", { exact: true }).click();
+  await page.getByRole("button", { name: "Add mechanic", exact: true }).click();
   const form = page.getByRole("form", { name: "Add mechanic" });
   await form.getByLabel("Mechanic name", { exact: true }).fill("Map pin garage");
   await page.route("**/api/mechanic-address", (route) =>

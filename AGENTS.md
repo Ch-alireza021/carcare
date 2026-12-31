@@ -28,3 +28,10 @@ Follow [CarCare-PLAN.md](CarCare-PLAN.md) for phase scope, acceptance criteria, 
 
 - Use UI UX Pro Max when designing or reviewing user-facing changes. Apply relevant accessibility and mobile guidance alongside CarCare's Persian RTL and English LTR requirements.
 - Use the local Graphify code graph to trace dependencies across features when it helps. Refresh it with `graphify update .` after relevant structural changes.
+
+## Context and tool efficiency
+
+- Read only the relevant guidance and source sections. Start with targeted searches and batch independent reads.
+- Keep tool output short. Summarize successful checks and capture only the diagnostics needed for failures.
+- Avoid duplicate reads and frequent polling. Run the required checks for the change and rerun only those affected by a fix.
+- Keep progress updates and final summaries concise.

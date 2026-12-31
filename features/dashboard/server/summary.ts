@@ -42,9 +42,9 @@ export async function readDashboard(userId: string) {
       .where(and(activeVehicles(userId), isNull(vehicleDocuments.deletedAt), isNotNull(vehicleDocuments.expiresOn), lte(vehicleDocuments.expiresOn, until))),
     db.select({ value: count() }).from(mechanics)
       .where(and(eq(mechanics.userId, userId), isNull(mechanics.deletedAt), eq(mechanics.favorite, true))),
-    db.select({ id: vehicles.id, name: vehicles.name, mileage: vehicles.currentMileage })
+    db.select({ id: vehicles.id, name: vehicles.name, mileage: vehicles.currentMileage, photoKey: vehicles.photoKey })
       .from(vehicles).where(activeVehicles(userId)).orderBy(desc(vehicles.updatedAt)).limit(5),
-    db.select({ id: repairOrders.id, title: repairOrders.title, vehicle: vehicles.name, openedOn: repairOrders.openedOn })
+    db.select({ id: repairOrders.id, title: repairOrders.title, vehicle: vehicles.name, vehicleId: vehicles.id, openedOn: repairOrders.openedOn })
       .from(repairOrders).innerJoin(vehicles, eq(vehicles.id, repairOrders.vehicleId))
       .where(and(activeVehicles(userId), isNull(repairOrders.deletedAt)))
       .orderBy(desc(repairOrders.openedOn), desc(repairOrders.createdAt)).limit(5),

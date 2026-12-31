@@ -1,7 +1,9 @@
 "use client";
 
+import { ValidatedField } from "@/components/validated-form";
 import { useTranslations } from "next-intl";
 import { RecordEditor, recordInputClass as input } from "@/components/record-editor";
+import { DateField } from "@/components/date-field";
 import { maximumMileage } from "@/features/vehicles/validation";
 import { partSchema, type PartValues } from "./validation";
 
@@ -28,8 +30,10 @@ export function PartForm({ vehicleId, repairs, part }: {
       <div className="grid gap-3 sm:grid-cols-2">
         {(["name", "brand", "partNumber"] as const).map((field) => (
           <label key={field} className="text-sm">{t(field)}
-            <input name={field} className={input} required={field === "name"} maxLength={field === "name" ? 120 : field === "brand" ? 100 : 80}
-              defaultValue={part?.[field] ?? ""} />
+            <ValidatedField>
+              <input name={field} className={input} required={field === "name"} maxLength={field === "name" ? 120 : field === "brand" ? 100 : 80}
+                defaultValue={part?.[field] ?? ""} />
+            </ValidatedField>
           </label>
         ))}
         <label className="text-sm">{t("repair")}
@@ -39,16 +43,18 @@ export function PartForm({ vehicleId, repairs, part }: {
           </select>
         </label>
         {(["installedOn", "replacementOn"] as const).map((field) => (
-          <label key={field} className="text-sm">{t(field)}
-            <input name={field} type="date" defaultValue={part?.[field] ?? ""} className={input} />
-          </label>
+          <DateField key={field} label={t(field)} name={field} defaultValue={part?.[field] ?? ""} className={input} />
         ))}
         <label className="text-sm">{t("replacementMileage")}
-          <input name="replacementMileage" type="number" min={0} max={maximumMileage} defaultValue={part?.replacementMileage ?? ""} className={input} />
+          <ValidatedField>
+            <input name="replacementMileage" type="number" min={0} max={maximumMileage} defaultValue={part?.replacementMileage ?? ""} className={input} />
+          </ValidatedField>
         </label>
       </div>
       <label className="block text-sm">{t("notes")}
-        <textarea name="notes" rows={2} maxLength={2000} defaultValue={part?.notes ?? ""} className={input} />
+        <ValidatedField>
+          <textarea name="notes" rows={2} maxLength={2000} defaultValue={part?.notes ?? ""} className={input} />
+        </ValidatedField>
       </label>
     </RecordEditor>
   );

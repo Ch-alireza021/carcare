@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ValidatedField } from "@/components/validated-form";
 import { ChevronDown, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
@@ -62,21 +63,23 @@ function CatalogField({ field, options, value, onChange }: {
       }}>
       <label htmlFor={id} className="text-sm font-semibold">{t(field)}</label>
       <div className="relative mt-2">
-        <Search aria-hidden="true" size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-        <input ref={inputRef} id={id} name={field} value={value} required maxLength={100}
-          autoComplete="off" dir="auto" placeholder={t(field === "make" ? "searchVehicleMake" : "searchVehicleModel")}
-          aria-describedby={`${id}-hint`}
-          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white pe-12 ps-10 text-base"
-          onFocus={() => setOpen(options.length > 0)}
-          onChange={(event) => { onChange(event.target.value); setShowAll(false); setOpen(options.length > 0); }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" && open && matches.length) {
-              event.preventDefault();
-              listRef.current?.querySelector("button")?.focus();
-            }
-          }} />
+        <Search aria-hidden="true" size={17} className="pointer-events-none absolute start-3 top-6 -translate-y-1/2 text-slate-500" />
+        <ValidatedField>
+          <input ref={inputRef} id={id} name={field} value={value} required maxLength={100}
+            autoComplete="off" dir="auto" placeholder={t(field === "make" ? "searchVehicleMake" : "searchVehicleModel")}
+            aria-describedby={`${id}-hint`}
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white pe-12 ps-10 text-base"
+            onFocus={() => setOpen(options.length > 0)}
+            onChange={(event) => { onChange(event.target.value); setShowAll(false); setOpen(options.length > 0); }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" && open && matches.length) {
+                event.preventDefault();
+                listRef.current?.querySelector("button")?.focus();
+              }
+            }} />
+        </ValidatedField>
         {options.length > 0 && (
-          <button type="button" className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-xl text-slate-700 hover:bg-slate-100"
+          <button type="button" className="absolute end-0 top-0 grid h-12 w-11 place-items-center rounded-e-xl text-slate-700 hover:bg-slate-100"
             aria-label={t(field === "make" ? "browseVehicleMakes" : "browseVehicleModels")}
             aria-expanded={open} aria-controls={`${id}-choices`}
             onClick={() => { setOpen(!open || !showAll); setShowAll(!open || !showAll); }}>

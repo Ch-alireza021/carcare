@@ -1,18 +1,9 @@
 "use client";
 
-import {
-  Bell, CalendarDays, CarFront, ChartNoAxesCombined, CircleDollarSign, FileText,
-  LayoutDashboard, MapPinned, Package, Settings2, UsersRound, Wrench,
-} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { sectionPath, type Section } from "./sections";
-
-const icons = {
-  dashboard: LayoutDashboard, vehicles: CarFront, repairs: Wrench, maintenance: CalendarDays,
-  mechanics: UsersRound, map: MapPinned, parts: Package, documents: FileText,
-  expenses: CircleDollarSign, reports: ChartNoAxesCombined, notifications: Bell, settings: Settings2,
-};
+import { workspaceIcons } from "./workspace-icons";
 
 const groups = [
   { label: "garage", sections: ["dashboard", "vehicles", "repairs", "maintenance", "parts", "documents"] },
@@ -28,7 +19,7 @@ export function WorkspaceLink({ section, collapsed, compact, onNavigate }: {
   const href = sectionPath(section);
   const current = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const label = nav(section);
-  const Icon = icons[section];
+  const Icon = workspaceIcons[section];
 
   return (
     <Link href={href} onClick={onNavigate} aria-current={current ? "page" : undefined}

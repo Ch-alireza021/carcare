@@ -1,8 +1,8 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNull } from "drizzle-orm";
 import type { z } from "zod";
 import { getDatabase } from "@/server/db";
-import { vehicleOdometerLogs, vehicles } from "@/server/db/schema";
+import { maintenanceRecords, vehicleOdometerLogs, vehicles } from "@/server/db/schema";
 import type { newVehicleSchema, vehicleValuesSchema } from "../validation";
 
 export function activeVehicles(userId: string) {
@@ -15,6 +15,15 @@ function ownedVehicle(userId: string, id: string) {
 
 export function listVehicles(userId: string) {
   return getDatabase().select().from(vehicles).where(activeVehicles(userId)).orderBy(desc(vehicles.createdAt));
+}
+
+export function listGarageVehicles(userId: string) {
+  const db = getDatabase();
+  return db.select({
+    ...getTableColumns(vehicles),
+    serviceCount: db.$count(maintenanceRecords, and(eq(maintenanceRecords.vehicleId, vehicles.id),
+      eq(maintenanceRecords.userId, userId), isNull(maintenanceRecords.deletedAt))),
+  }).from(vehicles).where(activeVehicles(userId)).orderBy(desc(vehicles.createdAt), desc(vehicles.id));
 }
 
 export async function readVehicle(userId: string, id: string) {

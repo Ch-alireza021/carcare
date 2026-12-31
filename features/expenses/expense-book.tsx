@@ -1,3 +1,8 @@
+import { BarChart3, Coins } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
+import { RecordFilterPanel } from "@/components/record-filter-panel";
+import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { listVehicles } from "@/features/vehicles/server/vehicles";
@@ -6,7 +11,7 @@ import { displayExpenseAmount } from "./money";
 import { readExpenses } from "./server/expenses";
 import { expenseCategories, type ExpenseValues } from "./validation";
 
-export async function ExpenseBook({ userId, filters }: {
+export async function ExpenseBook({ userId, filters, search }: { search?: ListSearch;
   userId: string; filters: { vehicle?: string; category?: string; period?: string };
 }) {
   const locale = await getLocale();
@@ -40,32 +45,33 @@ export async function ExpenseBook({ userId, filters }: {
 
   return (
     <div className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} selectedVehicle={vehicleId} /></div>
-      </details>
-      <form aria-label={t("filters")} method="get" className="grid items-end gap-3 rounded-xl bg-white p-5 sm:grid-cols-4">
-        <label className="text-sm">{t("vehicleFilter")}
-          <select name="vehicle" defaultValue={vehicleId ?? ""} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
-            <option value="">{t("allVehicles")}</option>
-            {selectedVehicles.map((vehicle) => <option value={vehicle.id} key={vehicle.id}>{vehicle.name}</option>)}
-          </select>
-        </label>
-        <label className="text-sm">{t("categoryFilter")}
-          <select name="category" defaultValue={category ?? ""} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
-            <option value="">{t("allCategories")}</option>
-            {expenseCategories.map((item) => <option key={item} value={item}>{t(item)}</option>)}
-          </select>
-        </label>
-        <label className="text-sm">{t("period")}
-          <select name="period" defaultValue={period} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
-            <option value="month">{t("month")}</option>
-            <option value="year">{t("year")}</option>
-          </select>
-        </label>
-        <button className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">{t("apply")}</button>
-      </form>
-      <section aria-label={t("summary")} className="space-y-3 rounded-xl bg-white p-5">
+      <RecordDialog action="add" label={t("add")}>
+        <ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} selectedVehicle={vehicleId} />
+      </RecordDialog>
+      <RecordFilterPanel label={t("filters")}>
+        <form aria-label={t("filters")} method="get" className="grid items-end gap-3 border-t border-slate-200 p-4 sm:grid-cols-4">
+          <label className="text-sm">{t("vehicleFilter")}
+            <select name="vehicle" defaultValue={vehicleId ?? ""} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
+              <option value="">{t("allVehicles")}</option>
+              {selectedVehicles.map((vehicle) => <option value={vehicle.id} key={vehicle.id}>{vehicle.name}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">{t("categoryFilter")}
+            <select name="category" defaultValue={category ?? ""} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
+              <option value="">{t("allCategories")}</option>
+              {expenseCategories.map((item) => <option key={item} value={item}>{t(item)}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">{t("period")}
+            <select name="period" defaultValue={period} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
+              <option value="month">{t("month")}</option>
+              <option value="year">{t("year")}</option>
+            </select>
+          </label>
+          <button className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">{t("apply")}</button>
+        </form>
+      </RecordFilterPanel>
+      <section aria-label={t("summary")} className="space-y-3 workspace-panel p-5">
         <dl className="grid gap-3 sm:grid-cols-2">
           <div><dt className="text-sm">{t("total")}</dt><dd className="text-xl font-bold">{money(data.amount)}</dd></div>
           {vehicleId && <div>
@@ -74,7 +80,7 @@ export async function ExpenseBook({ userId, filters }: {
             {data.distance > 0 && <p className="text-xs text-slate-600">{t("distance", { value: number.format(data.distance) })}</p>}
           </div>}
         </dl>
-        <h2 className="font-semibold">{t(period === "month" ? "monthly" : "yearly")}</h2>
+        <WorkspaceSectionTitle icon={BarChart3}>{t(period === "month" ? "monthly" : "yearly")}</WorkspaceSectionTitle>
         {!data.history.length && <p className="text-sm text-slate-600">{t("noChartData")}</p>}
         <ul className="space-y-2">
           {data.history.map((row) => {
@@ -89,27 +95,31 @@ export async function ExpenseBook({ userId, filters }: {
           })}
         </ul>
       </section>
-      {!data.records.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
-      {data.count > data.records.length && <p className="text-sm text-slate-600">{t("recentLimit", { count: number.format(data.records.length) })}</p>}
-      {data.records.map((expense) => (
-        <article className="space-y-3 rounded-xl bg-white p-5" key={expense.id}>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-bold">{t(expense.category)}</h2>
-            <strong>{money(expense.amountRials)}</strong>
-          </div>
-          <p className="text-sm text-slate-600">
-            {expense.vehicleId ? vehicleNames.get(expense.vehicleId) ?? t("archivedVehicle") : t("general")}
-            {" · "}<time dateTime={expense.occurredOn}>{date.format(new Date(`${expense.occurredOn}T00:00:00Z`))}</time>
-          </p>
-          {expense.notes && <p className="whitespace-pre-wrap break-words text-sm">{expense.notes}</p>}
-          <details>
-            <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-            <div className="mt-3"><ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} expense={{
-              ...expense, amountRials: expense.amountRials.toString(), notes: expense.notes ?? "",
-            }} /></div>
-          </details>
-        </article>
-      ))}
+      <SearchableRecords records={data.records} search={search}
+        day={(expense) => expense.occurredOn}
+        keywords={(expense) => [t(expense.category), expense.notes, expense.amountRials.toString(), money(expense.amountRials), expense.occurredOn, date.format(new Date(`${expense.occurredOn}T00:00:00Z`)), expense.vehicleId ? vehicleNames.get(expense.vehicleId) ?? t("archivedVehicle") : t("general")]}
+        empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
+        {(visible) => <div className="space-y-3">
+          {visible.map((expense) => (
+            <article className="space-y-3 workspace-panel p-5" key={expense.id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <WorkspaceSectionTitle icon={Coins}>{t(expense.category)}</WorkspaceSectionTitle>
+                <strong>{money(expense.amountRials)}</strong>
+              </div>
+              <p className="text-sm text-slate-600">
+                {expense.vehicleId ? vehicleNames.get(expense.vehicleId) ?? t("archivedVehicle") : t("general")}
+                {" · "}<time dateTime={expense.occurredOn}>{date.format(new Date(`${expense.occurredOn}T00:00:00Z`))}</time>
+              </p>
+              {expense.notes && <p className="whitespace-pre-wrap break-words text-sm">{expense.notes}</p>}
+              <RecordDialog action="edit" label={t("edit")}>
+                <ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} expense={{
+                  ...expense, amountRials: expense.amountRials.toString(), notes: expense.notes ?? "",
+                }} />
+              </RecordDialog>
+            </article>
+          ))}
+        </div>}
+      </SearchableRecords>
     </div>
   );
 }

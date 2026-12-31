@@ -12,8 +12,7 @@ export function readOdometerHistory(userId: string, vehicleId: string) {
   }).from(vehicleOdometerLogs)
     .innerJoin(vehicles, eq(vehicles.id, vehicleOdometerLogs.vehicleId))
     .where(and(activeVehicles(userId), eq(vehicles.id, vehicleId), eq(vehicleOdometerLogs.userId, userId)))
-    .orderBy(desc(vehicleOdometerLogs.mileage))
-    .limit(30);
+    .orderBy(desc(vehicleOdometerLogs.mileage), desc(vehicleOdometerLogs.recordedAt), desc(vehicleOdometerLogs.id));
 }
 
 export function recordOdometer(userId: string, vehicleId: string, mileage: number) {

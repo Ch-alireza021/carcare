@@ -1,7 +1,11 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
+import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
 import { repairSchema, repairStatuses, type RepairValues } from "./validation";
 
@@ -13,8 +17,11 @@ export function RepairForm({ vehicleId, today, repair }: {
   const t = useTranslations("repairs");
   const ui = useTranslations("ui");
   const router = useRouter();
+  const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
   const [status, setStatus] = useState<RepairValues["status"]>(repair?.status ?? "new");
-  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const [openedOn, setOpenedOn] = useState(repair?.openedOn ?? today);
+  const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const path = `/api/vehicles/${vehicleId}/repairs${repair ? `/${repair.id}` : ""}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -31,6 +38,7 @@ export function RepairForm({ vehicleId, today, repair }: {
       return;
     }
     setFeedback("saving");
+    notify("saving");
 
     try {
       const response = await fetch(path, {
@@ -40,35 +48,46 @@ export function RepairForm({ vehicleId, today, repair }: {
       });
       if (!response.ok) {
         setFeedback(response.status === 400 ? "invalid" : "failed");
+        notify("failed", ui(response.status === 400 ? "invalid" : "failed"));
         return;
       }
       if (!repair) {
         form.reset();
         setStatus("new");
+        setOpenedOn(today);
       }
-      setFeedback("saved");
+      setFeedback(undefined);
+      closeDialog?.();
+      notify("saved");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   async function remove() {
     if (!window.confirm(t("confirmDelete"))) return;
     setFeedback("saving");
+    notify("saving");
     try {
       const response = await fetch(path, { method: "DELETE" });
       if (!response.ok) throw new Error("Delete failed");
+      closeDialog?.();
+      notify("deleted");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   return (
-    <form className="space-y-4" aria-label={t(repair ? "edit" : "add")} onSubmit={submit}>
+    <ValidatedForm className="space-y-4" aria-label={t(repair ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       <label className="block text-sm">{t("title")}
-        <input name="title" defaultValue={repair?.title} maxLength={120} required className={inputClass} />
+        <ValidatedField>
+          <input name="title" defaultValue={repair?.title} maxLength={120} required pattern={String.raw`.*\S.*`} className={inputClass} />
+        </ValidatedField>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">{t("status")}
@@ -79,19 +98,21 @@ export function RepairForm({ vehicleId, today, repair }: {
             {repairStatuses.map((value) => <option key={value} value={value}>{t(value)}</option>)}
           </select>
         </label>
-        <label className="block text-sm">{t("openedOn")}
-          <input name="openedOn" type="date" defaultValue={repair?.openedOn ?? today} required className={inputClass} />
-        </label>
-        {status === "completed" && <label className="block text-sm">{t("completedOn")}
-          <input name="completedOn" type="date" defaultValue={repair?.completedOn ?? today} required className={inputClass} />
-        </label>}
+        <DateField label={t("openedOn")} name="openedOn" defaultValue={repair?.openedOn ?? today}
+          onDateChange={setOpenedOn} required className={inputClass} />
+        {status === "completed" && <DateField label={t("completedOn")} name="completedOn"
+          defaultValue={repair?.completedOn ?? today} min={openedOn || undefined} required className={inputClass} />}
         <label className="block text-sm">{t("cost")}
-          <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
-            defaultValue={repair?.amountRials ?? ""} className={inputClass} />
+          <ValidatedField>
+            <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
+              defaultValue={repair?.amountRials ?? ""} className={inputClass} />
+          </ValidatedField>
         </label>
       </div>
       <label className="block text-sm">{t("description")}
-        <textarea name="description" rows={3} maxLength={2000} defaultValue={repair?.description} className={inputClass} />
+        <ValidatedField>
+          <textarea name="description" rows={3} maxLength={2000} defaultValue={repair?.description} className={inputClass} />
+        </ValidatedField>
       </label>
       <div className="flex flex-wrap gap-3">
         <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
@@ -99,8 +120,7 @@ export function RepairForm({ vehicleId, today, repair }: {
         </button>
         {repair && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
-      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
-      {feedback && feedback !== "saving" && feedback !== "saved" && <p role="alert">{ui(feedback)}</p>}
-    </form>
+      {feedback && feedback !== "saving" && <p role="alert">{ui(feedback)}</p>}
+    </ValidatedForm>
   );
 }

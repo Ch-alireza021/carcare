@@ -6,7 +6,7 @@ test("private mechanic directory supports specialties, favorites and ownership",
   await registerDriver(page.request, origin);
   await page.goto("/en/mechanics");
   await expect(page.getByText("Your mechanic directory is empty.")).toBeVisible();
-  await page.getByText("Add mechanic", { exact: true }).click();
+  await page.getByRole("button", { name: "Add mechanic", exact: true }).click();
   const add = page.getByRole("form", { name: "Add mechanic" });
   await add.getByLabel("Mechanic name").fill("Private workshop");
   await add.getByLabel("Phone", { exact: true }).fill("+982112345678");
@@ -18,6 +18,7 @@ test("private mechanic directory supports specialties, favorites and ownership",
   const pending = page.waitForResponse((response) =>
     response.url().endsWith("/api/mechanics") && response.request().method() === "POST");
   await add.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   const created = await pending;
   expect(created.status()).toBe(201);
   const { id } = await created.json() as { id: string };
@@ -25,11 +26,15 @@ test("private mechanic directory supports specialties, favorites and ownership",
   await expect(card).toContainText("Engine mechanic");
   await expect(card).toContainText("Brake specialist");
   await expect(card.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+982112345678");
-  await card.getByText("Edit mechanic", { exact: true }).click();
+  await card.getByRole("button", { name: "Edit mechanic", exact: true }).click();
   const edit = card.getByRole("form", { name: "Edit mechanic" });
   await edit.getByLabel("Mechanic name").fill("Updated workshop");
   await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(page.getByRole("heading", { name: "Updated workshop" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Updated workshop" })).toBeVisible();
+  await page.getByRole("article").filter({ hasText: "Updated workshop" }).getByRole("button", { name: "Edit mechanic", exact: true }).click();
 
   const other = await browser.newContext({ baseURL });
   try {
@@ -44,5 +49,8 @@ test("private mechanic directory supports specialties, favorites and ownership",
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete mechanic" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Deleted");
+  await expect(page.getByText("Your mechanic directory is empty.")).toBeVisible();
+  await page.reload();
   await expect(page.getByText("Your mechanic directory is empty.")).toBeVisible();
 });

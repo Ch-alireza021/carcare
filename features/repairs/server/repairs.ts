@@ -24,7 +24,7 @@ export function listRepairs(userId: string, vehicleId: string) {
     .innerJoin(vehicles, eq(vehicles.id, repairOrders.vehicleId))
     .leftJoinLateral(firstDetail, sql`true`)
     .where(and(ownedRepairs(userId, vehicleId), activeVehicles(userId)))
-    .orderBy(desc(repairOrders.openedOn), desc(repairOrders.createdAt));
+    .orderBy(desc(repairOrders.openedOn), desc(repairOrders.createdAt), desc(repairOrders.id));
 }
 
 export function saveRepair(userId: string, vehicleId: string, input: RepairValues, repairId?: string) {

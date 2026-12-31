@@ -9,7 +9,7 @@ test("expenses support vehicle filters, period totals and tracked cost per kilom
     headers: { origin }, data: { mileage: 10250 },
   })).status()).toBe(201);
   await page.goto("/en/expenses");
-  await page.getByText("Add expense", { exact: true }).click();
+  await page.getByRole("button", { name: "Add expense", exact: true }).click();
   const add = page.getByRole("form", { name: "Add expense" });
   await add.getByRole("combobox", { name: "Vehicle", exact: true }).selectOption(vehicle);
   await add.getByRole("combobox", { name: "Category", exact: true }).selectOption("fuel");
@@ -18,11 +18,13 @@ test("expenses support vehicle filters, period totals and tracked cost per kilom
   const pending = page.waitForResponse((response) =>
     response.url().endsWith("/api/expenses") && response.request().method() === "POST");
   await add.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   const created = await pending;
   expect(created.status()).toBe(201);
   const { id } = await created.json() as { id: string };
   await expect(page.getByRole("article").filter({ hasText: "Road trip fuel" })).toContainText("12,500 Toman");
 
+  await page.locator("summary").getByText("Expense filters", { exact: true }).click();
   const filter = page.getByRole("form", { name: "Expense filters" });
   await filter.getByRole("combobox", { name: "Filter by vehicle" }).selectOption(vehicle);
   await filter.getByRole("combobox", { name: "Filter by category" }).selectOption("fuel");
@@ -33,11 +35,15 @@ test("expenses support vehicle filters, period totals and tracked cost per kilom
   await expect(summary.getByText("50 Toman", { exact: true })).toBeVisible();
 
   const card = page.getByRole("article").filter({ hasText: "Road trip fuel" });
-  await card.getByText("Edit expense", { exact: true }).click();
+  await card.getByRole("button", { name: "Edit expense", exact: true }).click();
   const edit = card.getByRole("form", { name: "Edit expense" });
   await edit.getByLabel("Amount (Toman)").fill("15000");
   await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Saved");
   await expect(summary.getByText("60 Toman", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(summary.getByText("60 Toman", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Edit expense", exact: true }).click();
 
   const other = await browser.newContext({ baseURL });
   try {
@@ -51,5 +57,8 @@ test("expenses support vehicle filters, period totals and tracked cost per kilom
   }
   page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Delete expense" }).click();
+  await expect(page.getByTestId("action-toast")).toHaveText("Deleted");
+  await expect(page.getByText("No expenses match these filters.")).toBeVisible();
+  await page.reload();
   await expect(page.getByText("No expenses match these filters.")).toBeVisible();
 });

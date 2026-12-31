@@ -1,7 +1,10 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
 import { useRouter } from "@/i18n/navigation";
 import { mechanicSchema, type MechanicValues } from "./validation";
 import type { MapSettings } from "./map/map-canvas";
@@ -20,7 +23,9 @@ export function MechanicForm({ catalog, mechanic, map }: {
   const t = useTranslations("mechanics");
   const ui = useTranslations("ui");
   const router = useRouter();
-  const [feedback, setFeedback] = useState<"saving" | "saved" | "invalid" | "failed">();
+  const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
+  const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const [showMap, setShowMap] = useState(false);
   const [latitude, setLatitude] = useState(mechanic?.location?.latitude?.toString() ?? "");
   const [longitude, setLongitude] = useState(mechanic?.location?.longitude?.toString() ?? "");
@@ -53,6 +58,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
       return;
     }
     setFeedback("saving");
+    notify("saving");
 
     try {
       const response = await fetch(endpoint, {
@@ -62,6 +68,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
       });
       if (!response.ok) {
         setFeedback(response.status === 400 ? "invalid" : "failed");
+        notify("failed", t(response.status === 400 ? "invalid" : "failed"));
         return;
       }
       if (!mechanic) {
@@ -71,32 +78,41 @@ export function MechanicForm({ catalog, mechanic, map }: {
         change("");
         setShowMap(false);
       }
-      setFeedback("saved");
+      setFeedback(undefined);
+      closeDialog?.();
+      notify("saved");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   async function remove() {
     if (!window.confirm(t("confirmDelete"))) return;
     setFeedback("saving");
+    notify("saving");
     try {
       if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      closeDialog?.();
+      notify("deleted");
       router.refresh();
     } catch {
       setFeedback("failed");
+      notify("failed");
     }
   }
 
   return (
-    <form className="space-y-4" aria-label={t(mechanic ? "edit" : "add")} onSubmit={submit}>
+    <ValidatedForm className="space-y-4" aria-label={t(mechanic ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       <div className="grid gap-3 sm:grid-cols-3">
         {contacts.map((field) => (
           <label key={field} className="text-sm">{t(field)}
-            <input name={field} type={field === "name" ? "text" : "tel"} required={field === "name"}
-              dir={field === "name" ? undefined : "ltr"} maxLength={field === "name" ? 120 : 30}
-              defaultValue={mechanic?.[field] ?? ""} className={input} />
+            <ValidatedField>
+              <input name={field} type={field === "name" ? "text" : "tel"} required={field === "name"}
+                dir={field === "name" ? undefined : "ltr"} maxLength={field === "name" ? 120 : 30}
+                defaultValue={mechanic?.[field] ?? ""} className={input} />
+            </ValidatedField>
           </label>
         ))}
       </div>
@@ -128,15 +144,21 @@ export function MechanicForm({ catalog, mechanic, map }: {
           }} />}
         </div>
         <label className="text-sm">{t("latitude")}
-          <input name="latitude" type="number" step="any" min={-85.05} max={85.05} value={latitude}
-            onChange={(event) => { setLatitude(event.target.value); invalidate(); }} className={input} />
+          <ValidatedField>
+            <input name="latitude" type="number" step="any" min={-85.05} max={85.05} value={latitude}
+              onChange={(event) => { setLatitude(event.target.value); invalidate(); }} className={input} />
+          </ValidatedField>
         </label>
         <label className="text-sm">{t("longitude")}
-          <input name="longitude" type="number" step="any" min={-180} max={180} value={longitude}
-            onChange={(event) => { setLongitude(event.target.value); invalidate(); }} className={input} />
+          <ValidatedField>
+            <input name="longitude" type="number" step="any" min={-180} max={180} value={longitude}
+              onChange={(event) => { setLongitude(event.target.value); invalidate(); }} className={input} />
+          </ValidatedField>
         </label>
         <label className="text-sm sm:col-span-2">{t("address")}
-          <input name="address" maxLength={300} value={streetAddress} onChange={(event) => change(event.target.value)} className={input} />
+          <ValidatedField>
+            <input name="address" maxLength={300} value={streetAddress} onChange={(event) => change(event.target.value)} className={input} />
+          </ValidatedField>
         </label>
         {addressStatus && <p role="status" className="text-sm text-slate-700 sm:col-span-2">{t(addressStatus)}</p>}
         {!showMap && pin && <button type="button" onClick={() => lookup(pin)} disabled={addressStatus === "locatingAddress"}
@@ -146,7 +168,9 @@ export function MechanicForm({ catalog, mechanic, map }: {
         </p>}
       </fieldset>
       <label className="block text-sm">{t("notes")}
-        <textarea name="notes" rows={2} maxLength={2000} defaultValue={mechanic?.notes} className={input} />
+        <ValidatedField>
+          <textarea name="notes" rows={2} maxLength={2000} defaultValue={mechanic?.notes} className={input} />
+        </ValidatedField>
       </label>
       <div className="flex flex-wrap gap-3">
         <button disabled={feedback === "saving" || addressStatus === "locatingAddress"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold disabled:opacity-60">
@@ -154,8 +178,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
         </button>
         {mechanic && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
-      {feedback === "saved" && <p role="status">{ui("saved")}</p>}
       {(feedback === "invalid" || feedback === "failed") && <p role="alert">{t(feedback)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

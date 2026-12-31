@@ -55,12 +55,12 @@ export function AppShell({ children, signedIn, demo }: { children: ReactNode; si
   }, []);
 
   return (
-    <div className={`min-h-dvh md:grid ${collapsed ? "md:grid-cols-[4.75rem_minmax(0,1fr)]" : "md:grid-cols-[12.5rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]"}`}>
+    <div className={`min-h-dvh md:grid ${signedIn ? "workspace-backdrop" : ""} ${collapsed ? "md:grid-cols-[4.75rem_minmax(0,1fr)]" : "md:grid-cols-[12.5rem_minmax(0,1fr)] lg:grid-cols-[13.5rem_minmax(0,1fr)]"}`}>
       <a href="#workspace-main" className="sr-only z-50 rounded-lg bg-white p-3 font-semibold focus:not-sr-only focus:fixed focus:start-3 focus:top-3">
         {t("skip")}
       </a>
       <aside className="sticky top-0 hidden h-dvh flex-col self-start overflow-hidden border-e border-white/10 bg-[var(--graphite)] text-white md:flex">
-        <div className={`flex min-h-[4.5rem] items-center border-b border-white/10 ${collapsed ? "justify-center" : "px-5"}`}>
+        <div className={`flex min-h-16 items-center border-b border-white/10 ${collapsed ? "justify-center" : "px-5"}`}>
           <Brand compact />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-4">
@@ -69,7 +69,7 @@ export function AppShell({ children, signedIn, demo }: { children: ReactNode; si
       </aside>
 
       <div className="min-w-0">
-        <header className="grid min-h-[4.5rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-white/10 bg-[var(--graphite)] px-3 py-2 text-white sm:px-6 lg:px-8">
+        <header className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-white/10 bg-[var(--graphite)] px-3 py-2 text-white sm:px-6 lg:px-8">
           <div className="flex items-center justify-self-start">
             <button type="button" className={`${iconButton} inline-flex md:hidden`} aria-label={t("openMenu")}
               aria-expanded={drawerOpen} aria-controls="mobile-navigation" onClick={openDrawer}>
@@ -83,7 +83,8 @@ export function AppShell({ children, signedIn, demo }: { children: ReactNode; si
                 : <PanelLeftClose aria-hidden="true" size={20} className="rtl:scale-x-[-1]" />}
             </button>
           </div>
-          <Link href="/" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-1 text-center text-xl font-bold focus-visible:outline-[var(--accent)] sm:text-2xl">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-1 text-center text-xl font-bold focus-visible:outline-[var(--accent)] sm:text-2xl">
+            <CarFront aria-hidden="true" size={23} className="hidden text-[var(--accent)] sm:block" />
             {name}
           </Link>
           <div className="flex items-center justify-self-end gap-1 sm:gap-2">

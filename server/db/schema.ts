@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, date, doublePrecision, foreignKey, index, integer,
+  bigint, boolean, check, customType, date, doublePrecision, foreignKey, index, integer,
   pgEnum, pgTable, text, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 function timestamps() {
   return {
@@ -109,6 +111,13 @@ export const vehicles = pgTable("vehicles", {
   unique().on(table.userId, table.id),
   check("vehicles_mileage_nonnegative", sql`${table.currentMileage} >= 0`),
 ]);
+
+export const vehiclePhotos = pgTable("vehicle_photos", {
+  vehicleId: uuid().primaryKey().references(() => vehicles.id, { onDelete: "cascade" }),
+  key: text().notNull(),
+  contentType: text().notNull(),
+  bytes: bytea().notNull(),
+});
 
 export const vehicleSpecs = pgTable("vehicle_specs", {
   id: uuid().defaultRandom().primaryKey(),
@@ -286,13 +295,18 @@ export const maintenanceRecords = pgTable("maintenance_records", {
   id: uuid().defaultRandom().primaryKey(),
   userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: uuid().notNull(),
-  typeId: uuid().notNull().references(() => maintenanceTypes.id),
+  typeId: uuid().references(() => maintenanceTypes.id),
+  customName: text(),
   performedOn: date().notNull(),
   mileage: integer(),
   notes: text(),
   deletedAt: timestamp({ withTimezone: true }),
   ...timestamps(),
 }, (table) => [
+  check("maintenance_record_item_valid", sql`(
+    (${table.typeId} is not null and ${table.customName} is null)
+    or (${table.typeId} is null and ${table.customName} is not null and char_length(btrim(${table.customName})) between 1 and 120)
+  )`),
   index().on(table.userId),
   foreignKey({
     name: "maintenance_records_vehicle_id_owner_fk",

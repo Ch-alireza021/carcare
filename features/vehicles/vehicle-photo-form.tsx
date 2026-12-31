@@ -1,7 +1,9 @@
 "use client";
 
+import { ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useActionToast } from "@/components/action-toast";
 import { useRouter } from "@/i18n/navigation";
 import { uploadVehiclePhoto, VehiclePhotoPicker } from "./vehicle-photo-picker";
 import { vehiclePhotoUrl } from "./vehicle-photo-url";
@@ -9,31 +11,36 @@ import { vehiclePhotoUrl } from "./vehicle-photo-url";
 export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: string | null }) {
   const t = useTranslations("ui");
   const router = useRouter();
+  const notify = useActionToast();
   const [file, setFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<"saving" | "saved" | "photoUploadFailed" | "invalidPhoto">();
+  const [status, setStatus] = useState<"saving" | "photoUploadFailed" | "invalidPhoto">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file || status === "saving") return;
     setStatus("saving");
+    notify("saving");
     try {
       const error = await uploadVehiclePhoto(id, file);
       if (error) {
         setStatus(error);
+        notify("failed", t(error));
         return;
       }
       setFile(null);
-      setStatus("saved");
+      setStatus(undefined);
+      notify("saved");
       router.refresh();
     } catch {
       setStatus("photoUploadFailed");
+      notify("failed", t("photoUploadFailed"));
     }
   }
 
   return (
-    <form onSubmit={submit} aria-busy={status === "saving"}>
+    <ValidatedForm onSubmit={submit} aria-busy={status === "saving"}>
       <fieldset disabled={status === "saving"} className="min-w-0 space-y-3">
-        <VehiclePhotoPicker file={file} onChange={(next) => {
+        <VehiclePhotoPicker wide file={file} onChange={(next) => {
           setFile(next);
           setStatus(undefined);
         }} existingPhoto={photoKey ? vehiclePhotoUrl(id, photoKey) : undefined} />
@@ -41,8 +48,7 @@ export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: strin
           {t(status === "saving" ? "saving" : "uploadPhoto")}
         </button>}
       </fieldset>
-      {status === "saved" && <p role="status" className="mt-3 text-sm text-green-800">{t("saved")}</p>}
       {(status === "photoUploadFailed" || status === "invalidPhoto") && <p role="alert" className="mt-3 text-sm text-red-800">{t(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

@@ -1,6 +1,5 @@
-import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { PageHeading } from "@/components/page-heading";
+import { WorkspacePageBanner } from "@/features/navigation/workspace-page-banner";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { MechanicMap } from "@/features/mechanics/map/mechanic-map";
 import { readDirectory } from "@/features/mechanics/server/mechanics";
@@ -11,15 +10,16 @@ export default async function MechanicMapPage({ params, searchParams }: PageProp
   const user = await getCurrentUser();
   if (!user) redirect(`/${locale}/login`);
 
-  const [nav, data] = await Promise.all([getTranslations("nav"), readDirectory(user.id)]);
+  const data = await readDirectory(user.id);
   const language = locale === "fa" ? "fa" : "en";
   const points = data.records.flatMap((record) => record.location ? [{
-    id: record.id, name: record.name, specialties: record.specialties, ...record.location,
+    id: record.id, name: record.name, specialties: record.specialties,
+    createdOn: record.createdAt.toISOString().slice(0, 10), ...record.location,
   }] : []);
   const destination = points.find((point) => point.id === search.mechanic);
   return (
     <div className="space-y-5">
-      <PageHeading>{nav("map")}</PageHeading>
+      <WorkspacePageBanner section="map" />
       <MechanicMap key={destination?.id} points={points} catalog={data.catalog.map((item) => ({ id: item.id, label: item[language] }))}
         initialDestination={destination} {...mapSettings()} />
     </div>
