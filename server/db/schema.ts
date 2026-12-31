@@ -295,13 +295,18 @@ export const maintenanceRecords = pgTable("maintenance_records", {
   id: uuid().defaultRandom().primaryKey(),
   userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: uuid().notNull(),
-  typeId: uuid().notNull().references(() => maintenanceTypes.id),
+  typeId: uuid().references(() => maintenanceTypes.id),
+  customName: text(),
   performedOn: date().notNull(),
   mileage: integer(),
   notes: text(),
   deletedAt: timestamp({ withTimezone: true }),
   ...timestamps(),
 }, (table) => [
+  check("maintenance_record_item_valid", sql`(
+    (${table.typeId} is not null and ${table.customName} is null)
+    or (${table.typeId} is null and ${table.customName} is not null and char_length(btrim(${table.customName})) between 1 and 120)
+  )`),
   index().on(table.userId),
   foreignKey({
     name: "maintenance_records_vehicle_id_owner_fk",

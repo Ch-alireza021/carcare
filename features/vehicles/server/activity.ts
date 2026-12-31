@@ -37,10 +37,10 @@ export async function listVehicleActivity(userId: string, vehicleId: string, fil
     id: maintenanceRecords.id,
     day: maintenanceRecords.performedOn,
     kind: sql<ActivityKind>`'maintenance'::text`,
-    en: maintenanceTypes.nameEn,
-    fa: maintenanceTypes.nameFa,
+    en: sql<string>`coalesce(${maintenanceRecords.customName}, ${maintenanceTypes.nameEn})`,
+    fa: sql<string>`coalesce(${maintenanceRecords.customName}, ${maintenanceTypes.nameFa})`,
   }).from(maintenanceRecords).innerJoin(vehicles, eq(vehicles.id, maintenanceRecords.vehicleId))
-    .innerJoin(maintenanceTypes, eq(maintenanceTypes.id, maintenanceRecords.typeId))
+    .leftJoin(maintenanceTypes, eq(maintenanceTypes.id, maintenanceRecords.typeId))
     .where(and(owned, eq(maintenanceRecords.userId, userId), isNull(maintenanceRecords.deletedAt)));
 
   const activity = unionAll(odometer, repairs, maintenance).as("activity");

@@ -43,6 +43,13 @@
       "when": 1798669740076,
       "tag": "0005_vehicle-photos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798701119878,
+      "tag": "0006_custom-maintenance-items",
+      "breakpoints": true
     }
   ]
 }

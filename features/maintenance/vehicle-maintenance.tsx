@@ -50,7 +50,7 @@ export async function VehicleMaintenance({ userId, vehicleId, mileage }: { userI
         {!data.history.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
         {data.history.map((record) => (
           <article key={record.id} className="space-y-2 rounded-xl bg-white p-5">
-            <h3 className="font-semibold">{names.get(record.typeId)}</h3>
+            <h3 className="font-semibold">{record.typeId ? names.get(record.typeId) : record.customName}</h3>
             <time dateTime={record.performedOn} className="text-sm">{formatDate(record.performedOn)}</time>
             {record.mileage !== null && <p className="text-sm">{t("reading", { mileage: number.format(record.mileage) })}</p>}
             {record.notes && <p className="whitespace-pre-wrap break-words text-sm">{record.notes}</p>}

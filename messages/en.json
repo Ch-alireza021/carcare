@@ -253,6 +253,11 @@
     "failed": "The change could not be saved."
   },
   "maintenance": {
+    "items": "Service items",
+    "chooseItems": "Select all items serviced. The date, odometer and notes apply to each item.",
+    "other": "Other",
+    "customName": "Name of other service",
+    "chooseAtLeastOne": "Select at least one service item.",
     "add": "Log service",
     "edit": "Edit service",
     "delete": "Delete service",

@@ -12,7 +12,7 @@ test("service due dates and mileage reminders follow service history", async ({ 
   await expect(reminders.getByText("No active reminders.")).toBeVisible();
   await page.getByRole("button", { name: "Log service", exact: true }).click();
   const form = page.getByRole("form", { name: "Log service" });
-  await form.getByLabel("Service type").selectOption({ label: "Engine oil" });
+  await form.getByRole("checkbox", { name: "Engine oil", exact: true }).check();
   await form.getByLabel("Reminder schedule").selectOption("set");
   await form.getByLabel("Repeat after (days)").fill("15");
   await form.getByLabel("Repeat after (km)").fill("300");
@@ -62,4 +62,25 @@ test("service due dates and mileage reminders follow service history", async ({ 
   await expect(history.getByText("No service records yet.")).toBeVisible();
   await page.reload();
   await expect(history.getByText("No service records yet.")).toBeVisible();
+});
+
+test("records oil, filters and a custom service together in Persian", async ({ page, baseURL }) => {
+  const origin = baseURL!;
+  await registerDriver(page.request, origin);
+  const vehicle = await createTestVehicle(page.request, origin);
+  const path = `/fa/vehicles/${vehicle}/maintenance`;
+  await page.goto(path);
+  const add = page.getByRole("button", { name: "ثبت سرویس", exact: true });
+  await add.click();
+  const form = page.getByRole("form", { name: "ثبت سرویس" });
+  await form.getByRole("checkbox", { name: "روغن موتور", exact: true }).check();
+  await form.getByRole("checkbox", { name: "فیلتر روغن", exact: true }).check();
+  await form.getByRole("checkbox", { name: "سایر", exact: true }).check();
+  await form.getByLabel("نام سرویس دیگر").fill("روان‌کاری لولاها");
+  await form.getByRole("button", { name: "ذخیره", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "روان‌کاری لولاها", exact: true })).toBeVisible();
+  await page.reload();
+  for (const name of ["روغن موتور", "فیلتر روغن", "روان‌کاری لولاها"]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
 });

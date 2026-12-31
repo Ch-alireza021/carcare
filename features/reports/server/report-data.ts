@@ -48,10 +48,10 @@ export async function makeReport(userId: string, kind: ReportKind, locale: "fa" 
     case "maintenance": {
       const records = await db.select({
         vehicle: vehicles.name, performed: maintenanceRecords.performedOn,
-        type: locale === "fa" ? maintenanceTypes.nameFa : maintenanceTypes.nameEn,
+        type: sql<string>`coalesce(${maintenanceRecords.customName}, ${locale === "fa" ? maintenanceTypes.nameFa : maintenanceTypes.nameEn})`,
         mileage: maintenanceRecords.mileage, notes: maintenanceRecords.notes,
       }).from(maintenanceRecords).innerJoin(vehicles, eq(vehicles.id, maintenanceRecords.vehicleId))
-        .innerJoin(maintenanceTypes, eq(maintenanceTypes.id, maintenanceRecords.typeId))
+        .leftJoin(maintenanceTypes, eq(maintenanceTypes.id, maintenanceRecords.typeId))
         .where(and(owned, eq(maintenanceRecords.userId, userId), isNull(maintenanceRecords.deletedAt)))
         .orderBy(desc(maintenanceRecords.performedOn), desc(maintenanceRecords.id)).limit(limit);
       return sheet([t("vehicle"), t("entry"), t("date"), t("mileage"), t("notes")],
