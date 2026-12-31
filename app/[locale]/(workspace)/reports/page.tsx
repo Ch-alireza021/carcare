@@ -1,3 +1,4 @@
+import { SearchableRecords } from "@/components/searchable-records";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
@@ -16,6 +17,7 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
   const [nav, t, report] = await Promise.all([
     getTranslations("nav"), getTranslations("reports"), makeReport(user.id, kind, language),
   ]);
+  const rows = report.rows.map((cells, index) => ({ cells, day: report.days[index], index }));
   const query = new URLSearchParams({ kind, locale: language });
 
   return (
@@ -36,19 +38,20 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
           <a className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-sm font-semibold" href={`/api/reports/xlsx?${query}`}>{t("downloadExcel")}</a>
         </div>
         {report.truncated && <p className="text-sm">{report.limitMessage}</p>}
-        {!report.rows.length ? <p>{report.emptyMessage}</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-start text-sm">
-              <thead><tr>{report.columns.map((column) => <th key={column} scope="col" className="border-b border-slate-200 px-3 py-2 text-start">{column}</th>)}</tr></thead>
-              <tbody>
-                {report.rows.slice(0, 20).map((row, index) => (
-                  <tr key={index}>{row.map((cell, column) => <td key={column} className="border-b border-slate-100 px-3 py-2">{cell}</td>)}</tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {report.rows.length > 20 && <p className="text-sm text-slate-600">{t("previewLimit")}</p>}
+        <SearchableRecords records={rows} search={search} day={(row) => row.day} keywords={(row) => row.cells} empty={<p>{report.emptyMessage}</p>}>
+          {(visible) => (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-start text-sm">
+                <thead><tr>{report.columns.map((column) => <th key={column} scope="col" className="border-b border-slate-200 px-3 py-2 text-start">{column}</th>)}</tr></thead>
+                <tbody>
+                  {visible.map(({ cells, index }) => (
+                    <tr key={index}>{cells.map((cell, column) => <td key={column} className="border-b border-slate-100 px-3 py-2">{cell}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </SearchableRecords>
       </section>
     </div>
   );

@@ -15,5 +15,5 @@ export default async function ExpensesPage({ params, searchParams }: PageProps<"
     category: typeof search.category === "string" ? search.category : undefined,
     period: typeof search.period === "string" ? search.period : undefined,
   };
-  return <div className="space-y-5"><PageHeading>{nav("expenses")}</PageHeading><ExpenseBook userId={user.id} filters={filters} /></div>;
+  return <div className="space-y-5"><PageHeading>{nav("expenses")}</PageHeading><ExpenseBook userId={user.id} filters={filters} search={search} /></div>;
 }

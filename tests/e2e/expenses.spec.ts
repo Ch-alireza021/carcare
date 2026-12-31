@@ -24,6 +24,7 @@ test("expenses support vehicle filters, period totals and tracked cost per kilom
   const { id } = await created.json() as { id: string };
   await expect(page.getByRole("article").filter({ hasText: "Road trip fuel" })).toContainText("12,500 Toman");
 
+  await page.locator("summary").getByText("Expense filters", { exact: true }).click();
   const filter = page.getByRole("form", { name: "Expense filters" });
   await filter.getByRole("combobox", { name: "Filter by vehicle" }).selectOption(vehicle);
   await filter.getByRole("combobox", { name: "Filter by category" }).selectOption("fuel");
