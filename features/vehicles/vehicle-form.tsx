@@ -82,7 +82,7 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
   return (
     <ValidatedForm className="space-y-5" onSubmit={submit} aria-busy={status === "saving"}>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <fieldset disabled={status === "saving" || Boolean(savedId)} className="min-w-0 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <fieldset disabled={status === "saving" || Boolean(savedId)} className="min-w-0 divide-y divide-slate-200 workspace-panel">
           <section aria-labelledby="vehicle-identity-heading" className="space-y-5 p-4 sm:p-6">
             <h2 id="vehicle-identity-heading" className="flex items-center gap-3 text-lg font-bold">
               <span className="rounded-lg bg-orange-100 p-2 text-orange-900"><CarFront aria-hidden="true" size={20} /></span>
@@ -138,7 +138,7 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
       {status && status !== "saving" && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
         {t(status === "photoUploadFailed" && savedId ? "photoSaveIncomplete" : status)}
       </p>}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+      <div className="flex flex-wrap items-center gap-3 workspace-panel p-3 sm:p-4">
         <button type="submit" disabled={status === "saving"} className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 font-semibold text-white hover:bg-slate-800 disabled:opacity-60 sm:grow-0">
           <Save aria-hidden="true" size={17} />
           {t(status === "saving" ? "saving" : savedId ? (file ? "retryPhoto" : "viewVehicle") : "save")}

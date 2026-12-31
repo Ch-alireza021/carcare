@@ -59,7 +59,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 workspace-panel p-4">
         <button type="button" onClick={locate} disabled={locationStatus === "locating"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
           {t(locationStatus === "locating" ? "locating" : "locate")}
         </button>
@@ -95,7 +95,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
         </div>
       </RecordFilterPanel>
       <div ref={navigation} className="space-y-3">
-        {target && <section aria-label={t("routeTitle")} className="space-y-3 rounded-xl bg-white p-4">
+        {target && <section aria-label={t("routeTitle")} className="space-y-3 workspace-panel p-4">
           <h2 className="font-bold">{t("routeDestination", { name: target.name })}</h2>
           {(!destination || status === "routeUnavailable" || status === "noRoute" ||
             locationStatus === "locationDenied" || locationStatus === "locationFailed") &&
@@ -111,7 +111,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
           origin={origin} focus={focus} route={route?.coordinates} fitPoints={!target} />
       </div>
       <p className="text-sm text-slate-600">{t("routingPrivacy")}</p>
-      <section aria-label={t("savedLocations")} className="rounded-xl bg-white p-4">
+      <section aria-label={t("savedLocations")} className="workspace-panel p-4">
         <h2 className="font-bold">{t("savedLocations")}</h2>
         {!visible.length && <p className="mt-2 text-sm text-slate-600">{t(points.length ? "noMatches" : "empty")}</p>}
         {!points.length && <Link href="/mechanics" className="mt-3 inline-block underline">{t("directory")}</Link>}

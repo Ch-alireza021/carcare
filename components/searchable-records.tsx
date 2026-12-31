@@ -6,12 +6,13 @@ import { matchesRecordSearch, recordSearchTerms } from "@/lib/record-search";
 import { ListPagination } from "./list-pagination";
 import { RecordFilterForm, type RecordFilterOption } from "./record-filter-form";
 import { RecordFilterPanel } from "./record-filter-panel";
+import { RecordQuickSearch } from "./record-quick-search";
 
 export type ListSearch = Record<string, string | string[] | undefined>;
 
 const isoDay = z.iso.date().refine((value) => !value.startsWith("0000-"));
 
-export async function SearchableRecords<T>({ records, search = {}, scope, label, empty, keywords, day, category, children }: {
+export async function SearchableRecords<T>({ records, search = {}, scope, label, empty, keywords, day, category, toolbar, children }: {
   records: readonly T[];
   search?: ListSearch;
   scope?: string;
@@ -20,6 +21,7 @@ export async function SearchableRecords<T>({ records, search = {}, scope, label,
   keywords: (record: T) => readonly (string | number | null | undefined)[];
   day?: (record: T) => string | null;
   category?: { label: string; options: RecordFilterOption[]; values: (record: T) => readonly string[] };
+  toolbar?: { searchLabel: string; action?: ReactNode; embedded?: boolean };
   children: (records: readonly T[]) => ReactNode;
 }) {
   const t = await getTranslations("recordList");
@@ -61,18 +63,33 @@ export async function SearchableRecords<T>({ records, search = {}, scope, label,
   if (to) params.set(toKey, to);
   if (selected) params.set(categoryKey, selected);
 
-  if (!records.length && !hasFilters) return empty;
+  if (!records.length && !hasFilters && !toolbar) return empty;
+
+  const searchLabel = toolbar?.searchLabel ?? (label ? t("searchIn", { label }) : t("search"));
+  const filterLayout = toolbar?.action
+    ? "col-span-full xl:col-span-1 xl:open:col-span-full xl:open:row-start-2"
+    : "col-span-full sm:col-span-1 sm:open:col-span-full sm:open:row-start-2";
+  const filters = (
+    <RecordFilterPanel key={JSON.stringify([query, from, to, selected])} label={label ? t("filtersIn", { label }) : t("filters")}
+      className={toolbar ? filterLayout : undefined}>
+      <RecordFilterForm entries={Array.from(retained)}
+        search={{ name: queryKey, value: query, label: searchLabel }}
+        dates={day ? { from, to, fromName: fromKey, toName: toKey } : undefined}
+        category={category ? { name: categoryKey, value: selected, label: category.label, options: category.options } : undefined} />
+    </RecordFilterPanel>
+  );
 
   return (
     <div className="space-y-3">
-      <RecordFilterPanel key={JSON.stringify([query, from, to, selected])} label={label ? t("filtersIn", { label }) : t("filters")}>
-        <RecordFilterForm entries={Array.from(retained)}
-          search={{ name: queryKey, value: query, label: label ? t("searchIn", { label }) : t("search") }}
-          dates={day ? { from, to, fromName: fromKey, toName: toKey } : undefined}
-          category={category ? { name: categoryKey, value: selected, label: category.label, options: category.options } : undefined} />
-      </RecordFilterPanel>
+      {toolbar ? (
+        <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 xl:gap-3 ${toolbar.action ? "xl:grid-cols-[minmax(0,1fr)_auto_auto]" : ""} ${toolbar.embedded ? "" : "workspace-panel p-3"}`}>
+          <RecordQuickSearch name={queryKey} value={query} label={searchLabel} params={params} className="col-span-full sm:col-span-1" />
+          {toolbar.action && <div className="col-start-1 sm:col-start-2 sm:row-start-1 xl:col-start-3">{toolbar.action}</div>}
+          {filters}
+        </div>
+      ) : filters}
       {matches.length ? children(matches.slice(start, start + recordsPerPage)) :
-        <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-700">{t("noMatches")}</p>}
+        hasFilters ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-700">{t("noMatches")}</p> : empty}
       <ListPagination page={page} total={pages} navigation={{ query: params.toString(), pageKey }} />
     </div>
   );

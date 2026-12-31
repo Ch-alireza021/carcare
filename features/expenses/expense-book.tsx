@@ -1,3 +1,5 @@
+import { BarChart3, Coins } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { RecordFilterPanel } from "@/components/record-filter-panel";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { RecordDialog } from "@/components/record-dialog";
@@ -69,7 +71,7 @@ export async function ExpenseBook({ userId, filters, search }: { search?: ListSe
           <button className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">{t("apply")}</button>
         </form>
       </RecordFilterPanel>
-      <section aria-label={t("summary")} className="space-y-3 rounded-xl bg-white p-5">
+      <section aria-label={t("summary")} className="space-y-3 workspace-panel p-5">
         <dl className="grid gap-3 sm:grid-cols-2">
           <div><dt className="text-sm">{t("total")}</dt><dd className="text-xl font-bold">{money(data.amount)}</dd></div>
           {vehicleId && <div>
@@ -78,7 +80,7 @@ export async function ExpenseBook({ userId, filters, search }: { search?: ListSe
             {data.distance > 0 && <p className="text-xs text-slate-600">{t("distance", { value: number.format(data.distance) })}</p>}
           </div>}
         </dl>
-        <h2 className="font-semibold">{t(period === "month" ? "monthly" : "yearly")}</h2>
+        <WorkspaceSectionTitle icon={BarChart3}>{t(period === "month" ? "monthly" : "yearly")}</WorkspaceSectionTitle>
         {!data.history.length && <p className="text-sm text-slate-600">{t("noChartData")}</p>}
         <ul className="space-y-2">
           {data.history.map((row) => {
@@ -96,12 +98,12 @@ export async function ExpenseBook({ userId, filters, search }: { search?: ListSe
       <SearchableRecords records={data.records} search={search}
         day={(expense) => expense.occurredOn}
         keywords={(expense) => [t(expense.category), expense.notes, expense.amountRials.toString(), money(expense.amountRials), expense.occurredOn, date.format(new Date(`${expense.occurredOn}T00:00:00Z`)), expense.vehicleId ? vehicleNames.get(expense.vehicleId) ?? t("archivedVehicle") : t("general")]}
-        empty={<p className="rounded-xl bg-white p-5">{t("empty")}</p>}>
+        empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
         {(visible) => <div className="space-y-3">
           {visible.map((expense) => (
-            <article className="space-y-3 rounded-xl bg-white p-5" key={expense.id}>
+            <article className="space-y-3 workspace-panel p-5" key={expense.id}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-bold">{t(expense.category)}</h2>
+                <WorkspaceSectionTitle icon={Coins}>{t(expense.category)}</WorkspaceSectionTitle>
                 <strong>{money(expense.amountRials)}</strong>
               </div>
               <p className="text-sm text-slate-600">

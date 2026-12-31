@@ -1,3 +1,5 @@
+import { Package } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -27,14 +29,14 @@ export async function VehicleParts({ userId, vehicleId, mileage, search }: { sea
       <SearchableRecords records={records} search={search}
         day={(part) => part.installedOn ?? part.replacementOn}
         keywords={(part) => [part.name, part.brand, part.partNumber, part.repairTitle, part.notes, part.installedOn, part.replacementOn, part.replacementMileage]}
-        empty={<p className="rounded-xl bg-white p-5">{t("empty")}</p>}>
+        empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
         {(visible) => <div className="space-y-3">
           {visible.map((part) => {
             const overdue = (part.replacementOn !== null && part.replacementOn < today) ||
               (part.replacementMileage !== null && part.replacementMileage < mileage);
             return (
-              <article className="space-y-3 rounded-xl bg-white p-5" key={part.id}>
-                <h2 className="font-bold">{part.name}</h2>
+              <article className="space-y-3 workspace-panel p-5" key={part.id}>
+                <WorkspaceSectionTitle icon={Package}>{part.name}</WorkspaceSectionTitle>
                 <p className="text-sm text-slate-700">{[part.brand, part.partNumber, part.repairTitle].filter(Boolean).join(" · ")}</p>
                 {part.replacementOn && <p className="text-sm">{t("dueOn", { date: date.format(new Date(`${part.replacementOn}T00:00:00Z`)) })}</p>}
                 {part.replacementMileage !== null && <p className="text-sm">{t("dueMileage", { mileage: number.format(part.replacementMileage) })}</p>}

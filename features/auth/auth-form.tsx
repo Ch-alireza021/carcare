@@ -44,7 +44,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+    <section className="mx-auto max-w-md space-y-5 workspace-panel p-6">
       <PageHeading>{t(mode)}</PageHeading>
       {error && <p role="alert" className="text-sm text-red-800">{t(error)}</p>}
       <ValidatedForm className="space-y-4" onSubmit={submit} aria-busy={pending}>

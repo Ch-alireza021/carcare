@@ -24,6 +24,15 @@ test("repair CRUD and attachment endpoints respect vehicle ownership", async ({ 
   const { id } = await created.json() as { id: string };
   const card = page.getByRole("article").filter({ hasText: "Front brake replacement" });
   await expect(card).toContainText("10,000 Toman");
+  await expect(page.getByText("Total repair cost", { exact: true }).locator("..")).toContainText("10,000 Toman");
+  const search = page.getByRole("searchbox", { name: "Search repairs" });
+  await search.fill("Alternator");
+  await search.press("Enter");
+  await expect(page.getByText("No records match these filters.")).toBeVisible();
+  await search.fill("brake");
+  await search.press("Enter");
+  await expect(card).toBeVisible();
+  await page.goto(`/en/vehicles/${vehicle}/repairs`);
   await card.getByRole("button", { name: "Edit repair", exact: true }).click();
   const edit = card.getByRole("form", { name: "Edit repair" });
   await edit.getByLabel("Status").selectOption("completed");

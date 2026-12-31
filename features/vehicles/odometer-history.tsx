@@ -1,3 +1,5 @@
+import { Gauge } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { getTranslations } from "next-intl/server";
 import { readPreferences } from "@/features/settings/server/preferences";
@@ -22,8 +24,8 @@ export async function OdometerHistory({ userId, vehicleId, locale, mileage, sear
   });
 
   return (
-    <section id="odometer" className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-bold">{t("mileageHistory")}</h2>
+    <section id="odometer" className="space-y-5 workspace-panel p-5 sm:p-6">
+      <WorkspaceSectionTitle icon={Gauge}>{t("mileageHistory")}</WorkspaceSectionTitle>
       <OdometerForm id={vehicleId} currentMileage={mileage} />
       <SearchableRecords records={records} search={search}
         day={(record) => isoDate.format(record.recordedAt)}

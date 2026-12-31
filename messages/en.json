@@ -1,4 +1,12 @@
 {
+  "vehicleWorkspace": {
+    "search": "Search vehicles",
+    "repairs": "Manage repair records for your vehicles.",
+    "maintenance": "Track scheduled service and reminders.",
+    "parts": "Track installed parts and replacements.",
+    "documents": "Find vehicle documents and expiry dates.",
+    "serviceCount": "{count, plural, one {# service} other {# services}}"
+  },
   "recordList": {
     "search": "Search records",
     "searchIn": "Search {label}",
@@ -18,6 +26,7 @@
     "next": "Next page"
   },
   "activity": {
+    "quickSearch": "Search the activity log",
     "filters": "Activity filters",
     "search": "Search activity",
     "searchPlaceholder": "Repair title, service name, or odometer reading",
@@ -304,6 +313,11 @@
     "chooseVehicle": "Choose a vehicle"
   },
   "repairs": {
+    "averageCost": "Average repair cost",
+    "totalCost": "Total repair cost",
+    "activeCount": "Repairs in progress",
+    "completedCount": "Completed repairs",
+    "search": "Search repairs",
     "before": "Before photo",
     "after": "After photo",
     "invoice": "Invoice",

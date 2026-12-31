@@ -1,3 +1,5 @@
+import { FileText } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -33,7 +35,7 @@ export async function VehicleDocuments({ userId, vehicleId, allowFiles, search }
         category={{ label: t("kind"), options: documentKinds.map((value) => ({ value, label: t(value) })),
           values: (document) => [document.kind] }}
         keywords={(document) => [document.title, t(document.kind), document.expiresOn, document.expiresOn ? date.format(new Date(`${document.expiresOn}T00:00:00Z`)) : null]}
-        empty={<p className="rounded-xl bg-white p-5">{t("empty")}</p>}>
+        empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
         {(visible) => <div className="space-y-3">
           {visible.map((document) => {
             const status = document.expiresOn && document.expiresOn < today ? "expired"
@@ -41,8 +43,8 @@ export async function VehicleDocuments({ userId, vehicleId, allowFiles, search }
             const endpoint = `/api/vehicles/${vehicleId}/documents/${document.id}/file`;
             const preview = document.attachment ? `${endpoint}?version=${document.attachment.id}` : endpoint;
             return (
-              <article className="space-y-3 rounded-xl bg-white p-5" key={document.id}>
-                <h2 className="font-bold">{document.title}</h2>
+              <article className="space-y-3 workspace-panel p-5" key={document.id}>
+                <WorkspaceSectionTitle icon={FileText}>{document.title}</WorkspaceSectionTitle>
                 <p className="text-sm">{t(document.kind)}</p>
                 {document.expiresOn && <p className="text-sm">{t("expiryDate", { date: date.format(new Date(`${document.expiresOn}T00:00:00Z`)) })}</p>}
                 {status && <p className="text-sm font-semibold text-red-800">{t(status)}</p>}

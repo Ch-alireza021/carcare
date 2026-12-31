@@ -1,3 +1,5 @@
+import { Bell, CalendarDays, ClipboardList } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -28,8 +30,8 @@ export async function VehicleMaintenance({ userId, vehicleId, mileage, search }:
       <RecordDialog action="add" label={t("add")}>
         <MaintenanceForm vehicleId={vehicleId} today={today} mileage={mileage} types={types} />
       </RecordDialog>
-      <section aria-label={t("reminders")} className="rounded-xl bg-white p-5">
-        <h2 className="font-bold">{t("reminders")}</h2>
+      <section aria-label={t("reminders")} className="workspace-panel space-y-3 p-5">
+        <WorkspaceSectionTitle icon={Bell}>{t("reminders")}</WorkspaceSectionTitle>
         <SearchableRecords records={data.schedules} search={search} scope="reminders" label={t("reminders")}
           day={(schedule) => schedule.dueOn}
           category={{ label: t("type"), options: serviceOptions, values: (schedule) => [schedule.typeId] }}
@@ -55,17 +57,17 @@ export async function VehicleMaintenance({ userId, vehicleId, mileage, search }:
         </SearchableRecords>
       </section>
       <section aria-label={t("history")} className="space-y-3">
-        <h2 className="font-bold">{t("history")}</h2>
+        <WorkspaceSectionTitle icon={ClipboardList}>{t("history")}</WorkspaceSectionTitle>
         <SearchableRecords records={data.history} search={search}
           day={(record) => record.performedOn}
           category={{ label: t("type"), options: [...serviceOptions, { value: "other", label: t("other") }],
             values: (record) => [record.typeId ?? "other"] }}
           keywords={(record) => [record.typeId ? names.get(record.typeId) : record.customName, record.notes, record.performedOn, formatDate(record.performedOn), record.mileage]}
-          empty={<p className="rounded-xl bg-white p-5">{t("empty")}</p>}>
+          empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
           {(visible) => <div className="space-y-3">
             {visible.map((record) => (
-              <article key={record.id} className="space-y-2 rounded-xl bg-white p-5">
-                <h3 className="font-semibold">{record.typeId ? names.get(record.typeId) : record.customName}</h3>
+              <article key={record.id} className="space-y-2 workspace-panel p-5">
+                <WorkspaceSectionTitle as="h3" icon={CalendarDays}>{record.typeId ? names.get(record.typeId) : record.customName}</WorkspaceSectionTitle>
                 <time dateTime={record.performedOn} className="text-sm">{formatDate(record.performedOn)}</time>
                 {record.mileage !== null && <p className="text-sm">{t("reading", { mileage: number.format(record.mileage) })}</p>}
                 {record.notes && <p className="whitespace-pre-wrap break-words text-sm">{record.notes}</p>}

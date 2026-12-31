@@ -47,6 +47,9 @@ test("vehicle CRUD and dashboard are isolated between accounts", async ({ page, 
   await expect(page.getByRole("heading", { name: "Updated roadster" })).toBeVisible();
   await page.goto("/en");
   await expect(page.getByRole("link", { name: /Updated roadster/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Updated roadster/ }).locator("img")).toHaveAttribute("src", /vehicle-placeholder\.webp/);
+  await page.goto("/en/vehicles");
+  await expect(page.getByRole("link", { name: "Updated roadster", exact: true }).locator("img")).toHaveAttribute("src", /vehicle-placeholder\.webp/);
 
   const other = await browser.newContext({ baseURL });
   try {

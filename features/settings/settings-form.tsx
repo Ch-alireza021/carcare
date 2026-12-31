@@ -45,7 +45,7 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
   }
 
   return (
-    <ValidatedForm className="max-w-md space-y-4 rounded-xl bg-white p-5" onSubmit={submit}>
+    <ValidatedForm className="max-w-md space-y-4 workspace-panel p-5" onSubmit={submit}>
       <label className="block text-sm">
         {t("language")}
         <select name="locale" className={selectClass} defaultValue={preferences.locale}>

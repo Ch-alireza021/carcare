@@ -1,3 +1,5 @@
+import { Wrench } from "lucide-react";
+import { WorkspaceSectionTitle } from "@/components/workspace-section-title";
 import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -27,12 +29,12 @@ export async function MechanicDirectory({ userId, search }: { search?: ListSearc
         category={{ label: t("specialties"), options: catalog.map(({ id, label }) => ({ value: id, label })),
           values: (record) => record.specialties }}
         keywords={(record) => [record.name, record.location?.address, record.phone, record.whatsapp, record.notes, ...record.specialties.map((id) => names.get(id))]}
-        empty={<p className="rounded-xl bg-white p-5">{t("empty")}</p>}>
+        empty={<p className="workspace-panel p-5">{t("empty")}</p>}>
         {(visible) => <div className="space-y-3">
           {visible.map((record) => (
-            <article className="space-y-3 rounded-xl bg-white p-5" key={record.id}>
+            <article className="space-y-3 workspace-panel p-5" key={record.id}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-bold">{record.name}</h2>
+                <WorkspaceSectionTitle icon={Wrench}>{record.name}</WorkspaceSectionTitle>
                 {record.favorite && <span className="text-sm font-semibold">{t("favorite")}</span>}
               </div>
               <p className="text-sm text-slate-700">{record.specialties.map((id) => names.get(id)).join(" · ")}</p>
