@@ -14,7 +14,8 @@ export default async function MechanicMapPage({ params, searchParams }: PageProp
   const [nav, data] = await Promise.all([getTranslations("nav"), readDirectory(user.id)]);
   const language = locale === "fa" ? "fa" : "en";
   const points = data.records.flatMap((record) => record.location ? [{
-    id: record.id, name: record.name, specialties: record.specialties, ...record.location,
+    id: record.id, name: record.name, specialties: record.specialties,
+    createdOn: record.createdAt.toISOString().slice(0, 10), ...record.location,
   }] : []);
   const destination = points.find((point) => point.id === search.mechanic);
   return (

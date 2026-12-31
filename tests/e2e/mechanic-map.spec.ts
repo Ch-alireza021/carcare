@@ -33,6 +33,7 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   const results = page.getByRole("region", { name: "Saved locations" });
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toBeVisible();
   await expect(results.getByRole("heading", { name: "Distant garage" })).toBeVisible();
+  await page.locator("summary").getByText("Filters for Saved locations", { exact: true }).click();
   await page.getByLabel("Filter by specialty").selectOption({ label: "Brake specialist" });
   await expect(results.getByRole("heading", { name: "Nearby garage" })).toHaveCount(0);
   await page.getByLabel("Filter by specialty").selectOption("");

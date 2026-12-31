@@ -32,7 +32,7 @@ export async function readDirectory(userId: string) {
   const [records, assignments, catalog] = await Promise.all([
     db.select({
       id: mechanics.id, name: mechanics.name, phone: mechanics.phone, whatsapp: mechanics.whatsapp,
-      favorite: mechanics.favorite, notes: mechanics.notes,
+      favorite: mechanics.favorite, notes: mechanics.notes, createdAt: mechanics.createdAt,
       location: { address: firstLocation.address, latitude: firstLocation.latitude, longitude: firstLocation.longitude },
     }).from(mechanics).leftJoinLateral(firstLocation, sql`true`).where(activeMechanics(userId))
       .orderBy(desc(mechanics.favorite), asc(mechanics.name), asc(mechanics.id)),
