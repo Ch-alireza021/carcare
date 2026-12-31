@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { dueStatus } from "./due";
@@ -22,10 +23,9 @@ export async function VehicleMaintenance({ userId, vehicleId, mileage }: { userI
 
   return (
     <div className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><MaintenanceForm vehicleId={vehicleId} today={today} mileage={mileage} types={types} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <MaintenanceForm vehicleId={vehicleId} today={today} mileage={mileage} types={types} />
+      </RecordDialog>
       <section aria-label={t("reminders")} className="rounded-xl bg-white p-5">
         <h2 className="font-bold">{t("reminders")}</h2>
         {!data.schedules.length && <p className="mt-2 text-sm text-slate-600">{t("noReminders")}</p>}
@@ -54,10 +54,9 @@ export async function VehicleMaintenance({ userId, vehicleId, mileage }: { userI
             <time dateTime={record.performedOn} className="text-sm">{formatDate(record.performedOn)}</time>
             {record.mileage !== null && <p className="text-sm">{t("reading", { mileage: number.format(record.mileage) })}</p>}
             {record.notes && <p className="whitespace-pre-wrap break-words text-sm">{record.notes}</p>}
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-              <div className="mt-3"><MaintenanceForm vehicleId={vehicleId} today={today} mileage={mileage} types={types} record={record} /></div>
-            </details>
+            <RecordDialog action="edit" label={t("edit")}>
+              <MaintenanceForm vehicleId={vehicleId} today={today} mileage={mileage} types={types} record={record} />
+            </RecordDialog>
           </article>
         ))}
       </section>

@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { RepairForm } from "./repair-form";
 import { listRepairs } from "./server/repairs";
@@ -33,10 +34,9 @@ export async function VehicleRepairs({ userId, vehicleId, allowFiles }: { userId
 
   return (
     <section className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><RepairForm vehicleId={vehicleId} today={today} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <RepairForm vehicleId={vehicleId} today={today} />
+      </RecordDialog>
       {!records.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
       {records.map((repair) => (
         <article className="space-y-3 rounded-xl bg-white p-5" key={repair.id}>
@@ -49,13 +49,10 @@ export async function VehicleRepairs({ userId, vehicleId, allowFiles }: { userId
             {repair.amountRials !== null && <> · {displayCost(repair.amountRials)}</>}
           </p>
           {repair.description && <p className="whitespace-pre-wrap break-words text-sm">{repair.description}</p>}
-          <details>
-            <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-            <div className="mt-3">
+          <RecordDialog action="edit" label={t("edit")}>
               <RepairForm key={JSON.stringify([repair.title, repair.status, repair.openedOn, repair.completedOn, repair.description, repair.amountRials?.toString()])}
                 vehicleId={vehicleId} today={today} repair={{ ...repair, description: repair.description ?? "", amountRials: repair.amountRials?.toString() ?? null }} />
-            </div>
-          </details>
+          </RecordDialog>
           {filesEnabled && (
             <div className="space-y-3">
               <RepairAttachmentForm path={`/api/vehicles/${vehicleId}/repairs/${repair.id}/attachments`} />

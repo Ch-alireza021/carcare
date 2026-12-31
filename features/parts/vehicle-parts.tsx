@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { listRepairs } from "@/features/repairs/server/repairs";
@@ -19,10 +20,9 @@ export async function VehicleParts({ userId, vehicleId, mileage }: { userId: str
 
   return (
     <section className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><PartForm vehicleId={vehicleId} repairs={repairOptions} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <PartForm vehicleId={vehicleId} repairs={repairOptions} />
+      </RecordDialog>
       {!records.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
       {records.map((part) => {
         const overdue = (part.replacementOn !== null && part.replacementOn < today) ||
@@ -34,12 +34,11 @@ export async function VehicleParts({ userId, vehicleId, mileage }: { userId: str
             {part.replacementOn && <p className="text-sm">{t("dueOn", { date: date.format(new Date(`${part.replacementOn}T00:00:00Z`)) })}</p>}
             {part.replacementMileage !== null && <p className="text-sm">{t("dueMileage", { mileage: number.format(part.replacementMileage) })}</p>}
             {overdue && <p className="text-sm font-semibold text-red-800">{t("overdue")}</p>}
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-              <div className="mt-3"><PartForm vehicleId={vehicleId} repairs={repairOptions} part={{
+            <RecordDialog action="edit" label={t("edit")}>
+              <PartForm vehicleId={vehicleId} repairs={repairOptions} part={{
                 ...part, brand: part.brand ?? "", notes: part.notes ?? "", partNumber: part.partNumber ?? "",
-              }} /></div>
-            </details>
+              }} />
+            </RecordDialog>
           </article>
         );
       })}

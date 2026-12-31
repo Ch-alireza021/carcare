@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ExternalDirections } from "./map/external-directions";
@@ -17,10 +18,9 @@ export async function MechanicDirectory({ userId }: { userId: string }) {
       <Link href="/map" className="inline-flex min-h-11 items-center rounded-lg border border-slate-400 bg-white px-4 text-sm font-semibold">
         {t("openMap")}
       </Link>
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><MechanicForm catalog={catalog} map={map} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <MechanicForm catalog={catalog} map={map} />
+      </RecordDialog>
       {!data.records.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
       {data.records.map((record) => (
         <article className="space-y-3 rounded-xl bg-white p-5" key={record.id}>
@@ -37,13 +37,12 @@ export async function MechanicDirectory({ userId }: { userId: string }) {
             {record.whatsapp && <a className="inline-flex min-h-11 items-center text-sm underline" href={`https://wa.me/${record.whatsapp.replace(/^\+/, "")}`} target="_blank" rel="noreferrer">{t("whatsapp")}</a>}
           </div>
           {record.location && <ExternalDirections destination={record.location} />}
-          <details>
-            <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-            <div className="mt-3"><MechanicForm catalog={catalog} map={map} mechanic={{
+          <RecordDialog action="edit" label={t("edit")}>
+            <MechanicForm catalog={catalog} map={map} mechanic={{
               ...record, phone: record.phone ?? "", whatsapp: record.whatsapp ?? "", notes: record.notes ?? "",
               location: record.location ? { ...record.location, address: record.location.address ?? "" } : null,
-            }} /></div>
-          </details>
+            }} />
+          </RecordDialog>
         </article>
       ))}
     </section>

@@ -8,7 +8,7 @@ test("repair CRUD and attachment endpoints respect vehicle ownership", async ({ 
   const endpoint = `/api/vehicles/${vehicle}/repairs`;
   await page.goto(`/en/vehicles/${vehicle}/repairs`);
   await expect(page.getByText("No repairs recorded for this vehicle.")).toBeVisible();
-  await page.getByText("Add repair", { exact: true }).click();
+  await page.getByRole("button", { name: "Add repair", exact: true }).click();
   const add = page.getByRole("form", { name: "Add repair" });
   await add.getByLabel("Repair title").fill("Front brake replacement");
   await add.getByLabel("Cost (rials)").fill("100000");
@@ -21,7 +21,7 @@ test("repair CRUD and attachment endpoints respect vehicle ownership", async ({ 
   const { id } = await created.json() as { id: string };
   const card = page.getByRole("article").filter({ hasText: "Front brake replacement" });
   await expect(card).toContainText("10,000 Toman");
-  await card.getByText("Edit repair", { exact: true }).click();
+  await card.getByRole("button", { name: "Edit repair", exact: true }).click();
   const edit = card.getByRole("form", { name: "Edit repair" });
   await edit.getByLabel("Status").selectOption("completed");
   await edit.getByRole("button", { name: "Save" }).click();
@@ -29,7 +29,7 @@ test("repair CRUD and attachment endpoints respect vehicle ownership", async ({ 
   await expect(card.getByText("Completed", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.reload();
   await expect(card.getByText("Completed", { exact: true }).filter({ visible: true })).toBeVisible();
-  await card.getByText("Edit repair", { exact: true }).click();
+  await card.getByRole("button", { name: "Edit repair", exact: true }).click();
 
   const other = await browser.newContext({ baseURL });
   try {
@@ -56,12 +56,22 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   const vehicle = await createTestVehicle(page.request, origin);
   const endpoint = `/api/vehicles/${vehicle}/repairs`;
   await page.goto(`/fa/vehicles/${vehicle}/repairs`);
-  await page.getByText("افزودن تعمیر", { exact: true }).click();
-  const form = page.getByRole("form", { name: "افزودن تعمیر" });
+  const add = page.getByRole("button", { name: "افزودن تعمیر", exact: true });
+  const dialog = page.getByRole("dialog", { name: "افزودن تعمیر" });
+  await expect(dialog).toHaveCount(0);
+  await add.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("عنوان تعمیر").fill("تغییر ذخیره‌نشده");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(add).toBeFocused();
+  await add.click();
+  const form = dialog.getByRole("form", { name: "افزودن تعمیر" });
   const title = form.getByLabel("عنوان تعمیر");
   const save = form.getByRole("button", { name: "ذخیره", exact: true });
   const toast = page.getByTestId("action-toast");
   const toastContainer = toast.locator("..");
+  await expect(title).toHaveValue("");
 
   await title.fill("   ");
   await save.click();
@@ -125,6 +135,7 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   expect(response.status()).toBe(201);
   expect(response.request().postDataJSON()).toMatchObject({ openedOn: "2025-03-21", completedOn: "2025-04-21" });
   await expect(toast).toHaveText("ذخیره شد");
+  await expect(dialog).toHaveCount(0);
   await expect(toastContainer).toHaveCSS("position", "fixed");
   await expect(toastContainer).toHaveClass(/\bbg-emerald-100\b/);
   await expect(form.getByText("ذخیره شد", { exact: true })).toHaveCount(0);
@@ -133,7 +144,7 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await expect(card).toBeVisible();
   await page.reload();
   await expect(card).toBeVisible();
-  await card.getByText("ویرایش تعمیر", { exact: true }).click();
+  await card.getByRole("button", { name: "ویرایش تعمیر", exact: true }).click();
   const edit = card.getByRole("form", { name: "ویرایش تعمیر" });
   await expect(edit.getByLabel("تاریخ شروع", { exact: true })).toHaveValue("۱۴۰۴/۱/۱");
   await expect(edit.getByLabel("تاریخ پایان", { exact: true })).toHaveValue("۱۴۰۴/۲/۱");

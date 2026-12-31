@@ -5,7 +5,7 @@ test("map filters private mechanics by specialty and nearby distance", async ({ 
   const origin = baseURL!;
   await registerDriver(page.request, origin);
   await page.goto("/en/mechanics");
-  await page.getByText("Add mechanic", { exact: true }).click();
+  await page.getByRole("button", { name: "Add mechanic", exact: true }).click();
   const form = page.getByRole("form", { name: "Add mechanic" });
   const engine = await form.getByLabel("Engine mechanic").getAttribute("value");
   const brakes = await form.getByLabel("Brake specialist").getAttribute("value");
@@ -65,7 +65,7 @@ test("a mechanic can be pinned on the map and reached with live route guidance",
     body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1sAAAAASUVORK5CYII=", "base64"),
   }));
   await page.goto("/en/mechanics");
-  await page.getByText("Add mechanic", { exact: true }).click();
+  await page.getByRole("button", { name: "Add mechanic", exact: true }).click();
   const form = page.getByRole("form", { name: "Add mechanic" });
   await form.getByLabel("Mechanic name", { exact: true }).fill("Map pin garage");
   await page.route("**/api/mechanic-address", (route) =>

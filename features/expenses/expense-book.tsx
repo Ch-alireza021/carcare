@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { listVehicles } from "@/features/vehicles/server/vehicles";
@@ -40,10 +41,9 @@ export async function ExpenseBook({ userId, filters }: {
 
   return (
     <div className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} selectedVehicle={vehicleId} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} selectedVehicle={vehicleId} />
+      </RecordDialog>
       <form aria-label={t("filters")} method="get" className="grid items-end gap-3 rounded-xl bg-white p-5 sm:grid-cols-4">
         <label className="text-sm">{t("vehicleFilter")}
           <select name="vehicle" defaultValue={vehicleId ?? ""} className="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2">
@@ -102,12 +102,11 @@ export async function ExpenseBook({ userId, filters }: {
             {" · "}<time dateTime={expense.occurredOn}>{date.format(new Date(`${expense.occurredOn}T00:00:00Z`))}</time>
           </p>
           {expense.notes && <p className="whitespace-pre-wrap break-words text-sm">{expense.notes}</p>}
-          <details>
-            <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-            <div className="mt-3"><ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} expense={{
+          <RecordDialog action="edit" label={t("edit")}>
+            <ExpenseForm vehicles={selectedVehicles} today={today} currency={currency} expense={{
               ...expense, amountRials: expense.amountRials.toString(), notes: expense.notes ?? "",
-            }} /></div>
-          </details>
+            }} />
+          </RecordDialog>
         </article>
       ))}
     </div>

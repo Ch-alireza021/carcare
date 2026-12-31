@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
 import { useRouter } from "@/i18n/navigation";
 import { mechanicSchema, type MechanicValues } from "./validation";
 import type { MapSettings } from "./map/map-canvas";
@@ -22,6 +23,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
   const ui = useTranslations("ui");
   const router = useRouter();
   const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
   const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const [showMap, setShowMap] = useState(false);
   const [latitude, setLatitude] = useState(mechanic?.location?.latitude?.toString() ?? "");
@@ -76,6 +78,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
         setShowMap(false);
       }
       setFeedback(undefined);
+      closeDialog?.();
       notify("saved");
       router.refresh();
     } catch {
@@ -90,6 +93,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
     notify("saving");
     try {
       if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      closeDialog?.();
       notify("deleted");
       router.refresh();
     } catch {
@@ -99,7 +103,7 @@ export function MechanicForm({ catalog, mechanic, map }: {
   }
 
   return (
-    <form className="space-y-4" aria-label={t(mechanic ? "edit" : "add")} onSubmit={submit}>
+    <form className="space-y-4" aria-label={t(mechanic ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       <div className="grid gap-3 sm:grid-cols-3">
         {contacts.map((field) => (
           <label key={field} className="text-sm">{t(field)}

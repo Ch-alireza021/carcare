@@ -10,7 +10,7 @@ test("service due dates and mileage reminders follow service history", async ({ 
   await page.goto(path);
   const reminders = page.getByRole("region", { name: "Service reminders" });
   await expect(reminders.getByText("No active reminders.")).toBeVisible();
-  await page.getByText("Log service", { exact: true }).click();
+  await page.getByRole("button", { name: "Log service", exact: true }).click();
   const form = page.getByRole("form", { name: "Log service" });
   await form.getByLabel("Service type").selectOption({ label: "Engine oil" });
   await form.getByLabel("Reminder schedule").selectOption("set");
@@ -44,7 +44,7 @@ test("service due dates and mileage reminders follow service history", async ({ 
   }
 
   const history = page.getByRole("region", { name: "Service history" });
-  await history.getByText("Edit service", { exact: true }).click();
+  await history.getByRole("button", { name: "Edit service", exact: true }).click();
   const edit = history.getByRole("form", { name: "Edit service" });
   await edit.getByLabel("Service odometer (km)").fill("10300");
   await edit.getByRole("button", { name: "Save" }).click();
@@ -52,7 +52,7 @@ test("service due dates and mileage reminders follow service history", async ({ 
   await expect(reminders.getByText("Due at 10,600 km")).toBeVisible();
   await page.reload();
   await expect(reminders.getByText("Due at 10,600 km")).toBeVisible();
-  await history.getByText("Edit service", { exact: true }).click();
+  await history.getByRole("button", { name: "Edit service", exact: true }).click();
   await expect(reminders.getByText("Upcoming", { exact: true })).toBeVisible();
 
   page.once("dialog", (dialog) => dialog.accept());

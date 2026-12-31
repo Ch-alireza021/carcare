@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
 import { useRouter } from "@/i18n/navigation";
 
 export const recordInputClass = "mt-1 block min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2";
@@ -19,6 +20,7 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
   const t = useTranslations("ui");
   const router = useRouter();
   const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
   const [status, setStatus] = useState<"saving" | "invalid" | "failed">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -44,6 +46,7 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
       }
       if (!existing) form.reset();
       setStatus(undefined);
+      closeDialog?.();
       notify("saved");
       router.refresh();
     } catch {
@@ -58,6 +61,7 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
     notify("saving");
     try {
       if (!(await fetch(endpoint, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      closeDialog?.();
       notify("deleted");
       router.refresh();
     } catch {

@@ -25,6 +25,6 @@ html[lang="fa"] body {
   outline-offset: 3px;
 }
 
-html:has(#mobile-navigation[open]) {
+html:has(#mobile-navigation[open], [data-record-dialog][open]) {
   overflow: hidden;
 }

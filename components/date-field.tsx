@@ -44,6 +44,7 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
   const [view, setView] = useState<{ year: number; month: number }>();
   const [yearText, setYearText] = useState("");
   const [today, setToday] = useState("");
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [placement, setPlacement] = useState<{ top: number; left: number; width: number; height: number }>();
   const isOpen = Boolean(view);
   const isAllowed = (iso: string) => /^\d{4}-/.test(iso) && iso >= min && iso <= max;
@@ -118,6 +119,7 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
   }
 
   function show() {
+    setPortalTarget(fieldRef.current?.closest("dialog") ?? document.body);
     const now = new Date();
     const localDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     const currentDay = isoCalendarDay(localDate);
@@ -147,6 +149,7 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
       }
     }} onKeyDown={(event) => {
       if (event.key === "Escape" && view) {
+        event.preventDefault();
         event.stopPropagation();
         setView(undefined);
         triggerRef.current?.focus({ preventScroll: true });
@@ -174,7 +177,7 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
         </button>
       </div>
       {rangeError && <p id={`${id}-error`} className="mt-1 text-red-800">{rangeError}</p>}
-      {view && calendar && createPortal(
+      {view && calendar && portalTarget && createPortal(
         <div ref={popupRef} id={`${id}-calendar`} tabIndex={-1} role="group" aria-label={t("persianCalendar")}
           style={placement ? { top: placement.top, left: placement.left, width: placement.width, maxHeight: placement.height }
             : { visibility: "hidden", width: "min(320px, calc(100vw - 16px))" }}
@@ -220,7 +223,7 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
             {!required && <button type="button" onClick={() => select("")} className="min-h-11 px-2 text-slate-700">{t("calendarClear")}</button>}
           </div>
         </div>,
-        document.body,
+        portalTarget,
       )}
     </div>
   );

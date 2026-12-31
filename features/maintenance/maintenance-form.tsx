@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
 import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
 import { maximumMileage } from "@/features/vehicles/validation";
@@ -19,6 +20,7 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
   const ui = useTranslations("ui");
   const router = useRouter();
   const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
   const [mode, setMode] = useState<(typeof modes)[number]>("keep");
   const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const path = `/api/vehicles/${vehicleId}/maintenance${record ? `/${record.id}` : ""}`;
@@ -63,6 +65,7 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
         setMode("keep");
       }
       setFeedback(undefined);
+      closeDialog?.();
       notify("saved");
       router.refresh();
     } catch {
@@ -77,6 +80,7 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
     notify("saving");
     try {
       if (!(await fetch(path, { method: "DELETE" })).ok) throw new Error("Delete failed");
+      closeDialog?.();
       notify("deleted");
       router.refresh();
     } catch {
@@ -86,7 +90,7 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
   }
 
   return (
-    <form className="space-y-4" aria-label={t(record ? "edit" : "add")} onSubmit={submit}>
+    <form className="space-y-4" aria-label={t(record ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       {!record && <label className="block text-sm">{t("type")}
         <select name="typeId" className={input} required defaultValue="">
           <option value="" disabled>{t("select")}</option>

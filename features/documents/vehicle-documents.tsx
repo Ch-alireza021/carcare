@@ -1,3 +1,4 @@
+import { RecordDialog } from "@/components/record-dialog";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { addDays } from "@/features/maintenance/due";
@@ -22,10 +23,9 @@ export async function VehicleDocuments({ userId, vehicleId, allowFiles }: { user
 
   return (
     <section className="space-y-4">
-      <details className="rounded-xl bg-white p-5">
-        <summary className="cursor-pointer font-bold">{t("add")}</summary>
-        <div className="mt-4"><DocumentForm vehicleId={vehicleId} /></div>
-      </details>
+      <RecordDialog action="add" label={t("add")}>
+        <DocumentForm vehicleId={vehicleId} />
+      </RecordDialog>
       {!records.length && <p className="rounded-xl bg-white p-5">{t("empty")}</p>}
       {records.map((document) => {
         const status = document.expiresOn && document.expiresOn < today ? "expired"
@@ -45,10 +45,9 @@ export async function VehicleDocuments({ userId, vehicleId, allowFiles }: { user
                 <DocumentUpload endpoint={endpoint} />
               </div>
             )}
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold">{t("edit")}</summary>
-              <div className="mt-3"><DocumentForm vehicleId={vehicleId} document={document} /></div>
-            </details>
+            <RecordDialog action="edit" label={t("edit")}>
+              <DocumentForm vehicleId={vehicleId} document={document} />
+            </RecordDialog>
           </article>
         );
       })}

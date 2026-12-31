@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { useCloseRecordDialog } from "@/components/record-dialog";
 import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
 import { repairSchema, repairStatuses, type RepairValues } from "./validation";
@@ -16,6 +17,7 @@ export function RepairForm({ vehicleId, today, repair }: {
   const ui = useTranslations("ui");
   const router = useRouter();
   const notify = useActionToast();
+  const closeDialog = useCloseRecordDialog();
   const [status, setStatus] = useState<RepairValues["status"]>(repair?.status ?? "new");
   const [openedOn, setOpenedOn] = useState(repair?.openedOn ?? today);
   const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
@@ -54,6 +56,7 @@ export function RepairForm({ vehicleId, today, repair }: {
         setOpenedOn(today);
       }
       setFeedback(undefined);
+      closeDialog?.();
       notify("saved");
       router.refresh();
     } catch {
@@ -69,6 +72,7 @@ export function RepairForm({ vehicleId, today, repair }: {
     try {
       const response = await fetch(path, { method: "DELETE" });
       if (!response.ok) throw new Error("Delete failed");
+      closeDialog?.();
       notify("deleted");
       router.refresh();
     } catch {
@@ -78,7 +82,7 @@ export function RepairForm({ vehicleId, today, repair }: {
   }
 
   return (
-    <form className="space-y-4" aria-label={t(repair ? "edit" : "add")} onSubmit={submit}>
+    <form className="space-y-4" aria-label={t(repair ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       <label className="block text-sm">{t("title")}
         <input name="title" defaultValue={repair?.title} maxLength={120} required className={inputClass} />
       </label>

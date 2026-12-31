@@ -3,6 +3,7 @@
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 const tones = {
   success: { icon: CircleCheck, style: "border-emerald-300 bg-emerald-100 text-emerald-950" },
@@ -22,21 +23,27 @@ export function useActionToast() {
 
 export function ActionToastProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("ui");
-  const [toast, setToast] = useState<{ action: Action; message?: string } | null>(null);
-  const notify = useCallback<Notify>((action, message) => setToast({ action, message }), []);
+  const [toast, setToast] = useState<{ action: Action; message?: string; target: HTMLDialogElement | null } | null>(null);
+  const notify = useCallback<Notify>((action, message) => {
+    const target = document.querySelector<HTMLDialogElement>("dialog[data-record-dialog][open]");
+    setToast({ action, message, target });
+  }, []);
   const tone = toast ? actions[toast.action] : null;
   const theme = tone ? tones[tone] : null;
   const Icon = theme?.icon;
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 6000);
-    return () => window.clearTimeout(timer);
+    const dismiss = () => setToast((current) => current === toast ? null : current);
+    const timer = window.setTimeout(dismiss, 6000);
+    toast.target?.addEventListener("close", dismiss);
+    return () => {
+      window.clearTimeout(timer);
+      toast.target?.removeEventListener("close", dismiss);
+    };
   }, [toast]);
 
-  return (
-    <ActionToastContext.Provider value={notify}>
-      {children}
+  const notice = (
       <div data-tone={tone ?? undefined} className={theme ? `pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-[100] mx-auto flex max-w-sm items-center gap-3 rounded-2xl border py-1 ps-4 pe-1 shadow-xl ${theme.style}` : "sr-only"}>
         {Icon && <Icon size={21} aria-hidden="true" className="shrink-0" />}
         <p role="status" data-testid={toast ? "action-toast" : undefined} className="min-w-0 flex-1 text-sm font-semibold">
@@ -47,6 +54,12 @@ export function ActionToastProvider({ children }: { children: ReactNode }) {
           <X size={18} aria-hidden="true" />
         </button>}
       </div>
+  );
+
+  return (
+    <ActionToastContext.Provider value={notify}>
+      {children}
+      {toast?.target?.open ? createPortal(notice, toast.target) : notice}
     </ActionToastContext.Provider>
   );
 }
