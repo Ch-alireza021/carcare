@@ -40,7 +40,7 @@ export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: strin
   return (
     <ValidatedForm onSubmit={submit} aria-busy={status === "saving"}>
       <fieldset disabled={status === "saving"} className="min-w-0 space-y-3">
-        <VehiclePhotoPicker file={file} onChange={(next) => {
+        <VehiclePhotoPicker wide file={file} onChange={(next) => {
           setFile(next);
           setStatus(undefined);
         }} existingPhoto={photoKey ? vehiclePhotoUrl(id, photoKey) : undefined} />

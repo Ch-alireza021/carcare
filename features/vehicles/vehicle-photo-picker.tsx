@@ -1,17 +1,19 @@
 "use client";
 
-import { Camera, ImagePlus } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
+import { vehiclePhotoPlaceholder } from "./vehicle-photo-url";
 
 const photoTypes = ["image/jpeg", "image/png", "image/webp"];
 const maxPhotoBytes = 3 * 1024 * 1024;
 
-export function VehiclePhotoPicker({ file, onChange, existingPhoto }: {
+export function VehiclePhotoPicker({ file, onChange, existingPhoto, wide = false }: {
   file: File | null;
   onChange: (file: File | null) => void;
   existingPhoto?: string;
+  wide?: boolean;
 }) {
   const t = useTranslations("ui");
   const hint = useId();
@@ -24,9 +26,9 @@ export function VehiclePhotoPicker({ file, onChange, existingPhoto }: {
   const src = file ? preview : existingPhoto;
   return (
     <div className="space-y-3">
-      <div className="relative grid aspect-[16/9] place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-        {src ? <Image src={src} alt={t("vehiclePhoto")} fill sizes="(min-width: 1024px) 360px, 100vw" className="object-cover" unoptimized />
-          : <Camera aria-hidden="true" size={40} strokeWidth={1.5} className="text-slate-500" />}
+      <div className={`relative grid aspect-[16/9] place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${wide ? "lg:aspect-[2.1]" : ""}`}>
+        <Image key={src ? "photo" : "placeholder"} src={src ?? vehiclePhotoPlaceholder} alt={src ? t("vehiclePhoto") : ""} fill
+          sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" unoptimized={Boolean(src)} />
       </div>
       <label className="flex min-h-11 w-fit max-w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-orange-700">
         <ImagePlus aria-hidden="true" size={18} />
