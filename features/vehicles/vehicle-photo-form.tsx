@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -37,7 +38,7 @@ export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: strin
   }
 
   return (
-    <form onSubmit={submit} aria-busy={status === "saving"}>
+    <ValidatedForm onSubmit={submit} aria-busy={status === "saving"}>
       <fieldset disabled={status === "saving"} className="min-w-0 space-y-3">
         <VehiclePhotoPicker file={file} onChange={(next) => {
           setFile(next);
@@ -48,6 +49,6 @@ export function VehiclePhotoForm({ id, photoKey }: { id: string; photoKey: strin
         </button>}
       </fieldset>
       {(status === "photoUploadFailed" || status === "invalidPhoto") && <p role="alert" className="mt-3 text-sm text-red-800">{t(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

@@ -25,6 +25,47 @@ html[lang="fa"] body {
   outline-offset: 3px;
 }
 
+.validated-form :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], .sr-only), select, textarea) {
+  min-height: 2.75rem;
+  max-width: 100%;
+  border: 1px solid #8794a7;
+  border-radius: 0.75rem;
+  background-color: #f8fafc;
+  font-size: 1rem;
+}
+
+.validated-form :is(input, select, textarea):focus-visible {
+  background-color: #fff;
+  outline-offset: 2px;
+}
+
+.validated-form :is(input, select, textarea)[aria-invalid="true"]:not(.sr-only) {
+  border-color: #b42318;
+  background-color: #fff6f5;
+}
+
+.validated-form input[type="file"]:not(.sr-only) {
+  padding: 0.375rem;
+}
+
+.validated-form input[type="file"]:not(.sr-only)::file-selector-button {
+  margin-inline-end: 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #e2e8f0;
+  padding: 0.375rem 0.625rem;
+  color: #253347;
+  cursor: pointer;
+}
+
+.form-field-error:not([hidden]) {
+  display: block;
+  margin-block-start: 0.375rem;
+  color: #9c2018;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 html:has(#mobile-navigation[open], [data-record-dialog][open]) {
   overflow: hidden;
 }

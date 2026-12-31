@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField } from "@/components/validated-form";
 import { useTranslations } from "next-intl";
 import { RecordEditor, recordInputClass as input } from "@/components/record-editor";
 import { DateField } from "@/components/date-field";
@@ -16,7 +17,9 @@ export function DocumentForm({ vehicleId, document }: { vehicleId: string; docum
       }}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">{t("title")}
-          <input name="title" className={input} required maxLength={120} defaultValue={document?.title} />
+          <ValidatedField>
+            <input name="title" className={input} required maxLength={120} defaultValue={document?.title} />
+          </ValidatedField>
         </label>
         <label className="text-sm">{t("kind")}
           <select name="kind" className={input} defaultValue={document?.kind ?? "insurance"}>

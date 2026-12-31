@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -44,18 +45,20 @@ export function OdometerForm({ id, currentMileage }: { id: string; currentMileag
   if (currentMileage === maximumMileage) return null;
 
   return (
-    <form onSubmit={submit} className="space-y-2" aria-busy={status === "saving"}>
+    <ValidatedForm onSubmit={submit} className="space-y-2" aria-busy={status === "saving"}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="block min-w-0 grow text-sm font-medium">
           {t("newMileage")}
-          <input name="mileage" type="number" inputMode="numeric" min={currentMileage + 1} max={maximumMileage}
-            step={1} required className="mt-2 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base font-normal" />
+          <ValidatedField>
+            <input name="mileage" type="number" inputMode="numeric" min={currentMileage + 1} max={maximumMileage}
+              step={1} required className="mt-2 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base font-normal" />
+          </ValidatedField>
         </label>
         <button disabled={status === "saving"} className="min-h-12 rounded-xl bg-[var(--accent)] px-4 font-semibold">
           {t(status === "saving" ? "saving" : "recordMileage")}
         </button>
       </div>
       {(status === "notIncreasing" || status === "failed") && <p role="alert" className="text-sm text-red-800">{t(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

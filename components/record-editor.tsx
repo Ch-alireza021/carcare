@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -71,7 +72,7 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
   }
 
   return (
-    <form className="space-y-4" aria-label={label} aria-busy={status === "saving"} onSubmit={submit}>
+    <ValidatedForm className="space-y-4" aria-label={label} aria-busy={status === "saving"} onSubmit={submit}>
       {children}
       <div className="flex flex-wrap gap-3">
         <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
@@ -80,6 +81,6 @@ export function RecordEditor({ endpoint, existing, label, deleteLabel, confirmat
         {existing && <button type="button" disabled={status === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{deleteLabel}</button>}
       </div>
       {(status === "invalid" || status === "failed") && <p role="alert">{t(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

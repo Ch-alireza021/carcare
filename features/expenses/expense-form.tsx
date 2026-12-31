@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField } from "@/components/validated-form";
 import { useTranslations } from "next-intl";
 import { RecordEditor, recordInputClass as input } from "@/components/record-editor";
 import { DateField } from "@/components/date-field";
@@ -39,13 +40,17 @@ export function ExpenseForm({ vehicles, today, currency, selectedVehicle, expens
           </select>
         </label>
         <label className="text-sm">{t("amount", { currency: ui(currency) })}
-          <input name="amount" inputMode={currency === "toman" ? "decimal" : "numeric"} required maxLength={16}
-            defaultValue={expense ? expenseInputAmount(expense.amountRials, currency) : ""} dir="ltr" className={input} />
+          <ValidatedField>
+            <input name="amount" inputMode={currency === "toman" ? "decimal" : "numeric"} required maxLength={16}
+              defaultValue={expense ? expenseInputAmount(expense.amountRials, currency) : ""} dir="ltr" className={input} />
+          </ValidatedField>
         </label>
         <DateField label={t("occurredOn")} name="occurredOn" defaultValue={expense?.occurredOn ?? today} required className={input} />
       </div>
       <label className="block text-sm">{t("notes")}
-        <textarea name="notes" rows={2} maxLength={2000} defaultValue={expense?.notes ?? ""} className={input} />
+        <ValidatedField>
+          <textarea name="notes" rows={2} maxLength={2000} defaultValue={expense?.notes ?? ""} className={input} />
+        </ValidatedField>
       </label>
     </RecordEditor>
   );

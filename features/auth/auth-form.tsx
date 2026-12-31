@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeading } from "@/components/page-heading";
@@ -46,26 +47,32 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <section className="mx-auto max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
       <PageHeading>{t(mode)}</PageHeading>
       {error && <p role="alert" className="text-sm text-red-800">{t(error)}</p>}
-      <form className="space-y-4" onSubmit={submit} aria-busy={pending}>
+      <ValidatedForm className="space-y-4" onSubmit={submit} aria-busy={pending}>
         {registering && (
           <label className="block text-sm">
             {t("name")}
-            <input name="name" autoComplete="name" required maxLength={100} className={inputClass} />
+            <ValidatedField>
+              <input name="name" autoComplete="name" required maxLength={100} className={inputClass} />
+            </ValidatedField>
           </label>
         )}
         <label className="block text-sm">
           {t("email")}
-          <input required name="email" type="email" autoComplete="email" maxLength={254} dir="ltr" className={inputClass} />
+          <ValidatedField>
+            <input required name="email" type="email" autoComplete="email" maxLength={254} dir="ltr" className={inputClass} />
+          </ValidatedField>
         </label>
         <label className="block text-sm">
           {t("password")}
-          <input required name="password" type="password" minLength={registering ? 12 : undefined} maxLength={128} autoComplete={registering ? "new-password" : "current-password"} dir="ltr" className={inputClass} />
+          <ValidatedField>
+            <input required name="password" type="password" minLength={registering ? 12 : undefined} maxLength={128} autoComplete={registering ? "new-password" : "current-password"} dir="ltr" className={inputClass} />
+          </ValidatedField>
         </label>
         {registering && <p className="text-sm text-slate-600">{t("passwordHint")}</p>}
         <button disabled={pending} className="min-h-11 w-full rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">
           {t(pending ? "saving" : mode)}
         </button>
-      </form>
+      </ValidatedForm>
       <Link href={`/${alternate}`} className="inline-block text-sm font-semibold text-orange-800 underline">{t(alternate)}</Link>
     </section>
   );

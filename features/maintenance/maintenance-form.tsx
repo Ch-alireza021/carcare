@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -90,18 +91,22 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
   }
 
   return (
-    <form className="space-y-4" aria-label={t(record ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
+    <ValidatedForm className="space-y-4" aria-label={t(record ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       {!record && <label className="block text-sm">{t("type")}
-        <select name="typeId" className={input} required defaultValue="">
-          <option value="" disabled>{t("select")}</option>
-          {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
-        </select>
+        <ValidatedField>
+          <select name="typeId" className={input} required defaultValue="">
+            <option value="" disabled>{t("select")}</option>
+            {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+          </select>
+        </ValidatedField>
       </label>}
       <div className="grid gap-3 sm:grid-cols-2">
         <DateField label={t("performedOn")} name="performedOn" required min="1900-01-01" max="2199-12-31"
           defaultValue={record?.performedOn ?? today} className={input} />
         <label className="block text-sm">{t("serviceMileage")}
-          <input name="mileage" type="number" min={0} max={maximumMileage} defaultValue={record ? record.mileage ?? "" : mileage} className={input} />
+          <ValidatedField>
+            <input name="mileage" type="number" min={0} max={maximumMileage} defaultValue={record ? record.mileage ?? "" : mileage} className={input} />
+          </ValidatedField>
         </label>
       </div>
       <label className="block text-sm">{t("schedule")}
@@ -112,14 +117,20 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
       </label>
       {mode === "set" && <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">{t("intervalDays")}
-          <input name="intervalDays" type="number" min={1} max={3650} className={input} />
+          <ValidatedField>
+            <input name="intervalDays" type="number" min={1} max={3650} className={input} />
+          </ValidatedField>
         </label>
         <label className="block text-sm">{t("intervalKm")}
-          <input name="intervalKm" type="number" min={1} max={maximumMileage} className={input} />
+          <ValidatedField>
+            <input name="intervalKm" type="number" min={1} max={maximumMileage} className={input} />
+          </ValidatedField>
         </label>
       </div>}
       <label className="block text-sm">{t("notes")}
-        <textarea name="notes" rows={3} maxLength={2000} defaultValue={record?.notes ?? ""} className={input} />
+        <ValidatedField>
+          <textarea name="notes" rows={3} maxLength={2000} defaultValue={record?.notes ?? ""} className={input} />
+        </ValidatedField>
       </label>
       <div className="flex flex-wrap gap-3">
         <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
@@ -128,6 +139,6 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
         {record && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
       {(feedback === "failed" || feedback === "invalid") && <p role="alert">{ui(feedback)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

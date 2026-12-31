@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Preferences } from "./preferences";
@@ -44,7 +45,7 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
   }
 
   return (
-    <form className="max-w-md space-y-4 rounded-xl bg-white p-5" onSubmit={submit}>
+    <ValidatedForm className="max-w-md space-y-4 rounded-xl bg-white p-5" onSubmit={submit}>
       <label className="block text-sm">
         {t("language")}
         <select name="locale" className={selectClass} defaultValue={preferences.locale}>
@@ -79,6 +80,6 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
         {t(status === "saving" ? "saving" : "save")}
       </button>
       {status === "failed" && <p role="alert">{t(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

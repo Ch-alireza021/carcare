@@ -10,6 +10,9 @@ test("repair CRUD and attachment endpoints respect vehicle ownership", async ({ 
   await expect(page.getByText("No repairs recorded for this vehicle.")).toBeVisible();
   await page.getByRole("button", { name: "Add repair", exact: true }).click();
   const add = page.getByRole("form", { name: "Add repair" });
+  await add.getByRole("button", { name: "Save" }).click();
+  await expect(add.getByLabel("Repair title")).toBeFocused();
+  await expect(add.getByLabel("Repair title")).toHaveAccessibleDescription("Please complete this field.");
   await add.getByLabel("Repair title").fill("Front brake replacement");
   await add.getByLabel("Cost (rials)").fill("100000");
   await add.getByLabel("Notes").fill("Replace both pads");
@@ -72,14 +75,20 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   const toast = page.getByTestId("action-toast");
   const toastContainer = toast.locator("..");
   await expect(title).toHaveValue("");
+  await save.click();
+  await expect(title).toBeFocused();
+  await expect(title).toHaveAttribute("aria-invalid", "true");
+  await expect(title).toHaveAccessibleDescription("این فیلد را تکمیل کنید.");
+  await expect(form.getByText("این فیلد را تکمیل کنید.", { exact: true })).toBeVisible();
 
   await title.fill("   ");
   await save.click();
-  await expect(form.getByRole("alert")).toHaveText("مقادیر فرم را بررسی کنید.");
+  await expect(title).toHaveAccessibleDescription("مقدار را با قالب درست وارد کنید.");
   await expect(toast).toHaveCount(0);
 
   const repairTitle = "تعمیر موتور";
   await title.fill(repairTitle);
+  await expect(title).not.toHaveAttribute("aria-invalid");
   const openedOn = form.getByLabel("تاریخ شروع", { exact: true });
   await openedOn.fill("۱۴۰۴/۱۲/۳۰");
   await expect(openedOn).toHaveJSProperty("validationMessage", "تاریخ شمسی معتبری وارد کنید، مثلاً ۱۴۰۵/۰۱/۰۱.");

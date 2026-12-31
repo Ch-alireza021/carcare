@@ -4,6 +4,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ValidatedField } from "./validated-form";
 import {
   asciiDateDigits, isoCalendarDay, parsePersianDate, persianDateParts, persianDateText,
   persianDigits, persianMonthDays, persianMonths,
@@ -27,8 +28,11 @@ export function DateField(props: DateFieldProps) {
   if (locale === "fa") return <PersianDateField {...props} />;
 
   const { label, onDateChange, ...input } = props;
-  return <label className="block text-sm">{label}<input type="date" {...input}
-    onChange={(event) => onDateChange?.(event.target.value)} /></label>;
+  return <label className="block text-sm">{label}
+    <ValidatedField>
+      <input type="date" {...input} onChange={(event) => onDateChange?.(event.target.value)} />
+    </ValidatedField>
+  </label>;
 }
 
 function PersianDateField({ label, name, defaultValue = "", required, min = "0001-01-01",
@@ -157,26 +161,26 @@ function PersianDateField({ label, name, defaultValue = "", required, min = "000
     }}>
       <label htmlFor={id} className="block">{label}</label>
       <div className="relative">
-        <input ref={inputRef} id={id} required={required} value={text} dir="ltr" inputMode="text"
-          aria-invalid={Boolean(validityMessage) || undefined} aria-describedby={rangeError ? `${id}-error` : undefined}
-          autoComplete="off" placeholder="۱۴۰۵/۰۱/۰۱" className={`${className} !pr-12 text-right`}
-          onChange={(event) => {
-            const next = event.target.value;
-            const iso = parsePersianDate(next);
-            setText(next);
-            setValue(iso);
-            onDateChange?.(isAllowed(iso) ? iso : "");
-          }}
-          onBlur={() => { if (value) setText(persianDateText(value)); }} />
+        <ValidatedField error={rangeError} customMessage={validityMessage}>
+          <input ref={inputRef} id={id} required={required} value={text} dir="ltr" inputMode="text"
+            autoComplete="off" placeholder="۱۴۰۵/۰۱/۰۱" className={`${className} !pr-12 text-right`}
+            onChange={(event) => {
+              const next = event.target.value;
+              const iso = parsePersianDate(next);
+              setText(next);
+              setValue(iso);
+              onDateChange?.(isAllowed(iso) ? iso : "");
+            }}
+            onBlur={() => { if (value) setText(persianDateText(value)); }} />
+        </ValidatedField>
         <input type="hidden" name={name} value={isAllowed(value) ? value : ""} />
         <button ref={triggerRef} type="button" aria-label={t("openPersianCalendar", { label })}
           aria-expanded={Boolean(view)} aria-controls={`${id}-calendar`}
           onClick={() => view ? setView(undefined) : show()}
-          className="absolute inset-y-0 start-0 grid min-h-11 w-11 place-items-center rounded-s-lg text-slate-700 hover:bg-orange-50">
+          className="absolute start-0 top-0 grid h-11 w-11 place-items-center rounded-s-lg text-slate-700 hover:bg-orange-50">
           <CalendarDays size={18} aria-hidden="true" />
         </button>
       </div>
-      {rangeError && <p id={`${id}-error`} className="mt-1 text-red-800">{rangeError}</p>}
       {view && calendar && portalTarget && createPortal(
         <div ref={popupRef} id={`${id}-calendar`} tabIndex={-1} role="group" aria-label={t("persianCalendar")}
           style={placement ? { top: placement.top, left: placement.left, width: placement.width, maxHeight: placement.height }

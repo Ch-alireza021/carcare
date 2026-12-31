@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { Camera, CarFront, ClipboardList, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -79,7 +80,7 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
   }
 
   return (
-    <form className="space-y-5" onSubmit={submit} aria-busy={status === "saving"}>
+    <ValidatedForm className="space-y-5" onSubmit={submit} aria-busy={status === "saving"}>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <fieldset disabled={status === "saving" || Boolean(savedId)} className="min-w-0 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
           <section aria-labelledby="vehicle-identity-heading" className="space-y-5 p-4 sm:p-6">
@@ -96,20 +97,28 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
             </h2>
             <label className="block text-sm font-semibold sm:col-span-2">
               {t("name")}
-              <input name="name" dir="auto" required maxLength={100} defaultValue={vehicle?.name ?? ""} placeholder={t("vehicleNameExample")} className={vehicleInput} />
+              <ValidatedField>
+                <input name="name" dir="auto" required maxLength={100} defaultValue={vehicle?.name ?? ""} placeholder={t("vehicleNameExample")} className={vehicleInput} />
+              </ValidatedField>
             </label>
             <label className="block text-sm font-semibold">
               {t("plate")}
-              <input name="plate" dir="auto" maxLength={32} defaultValue={vehicle?.plate ?? ""} className={vehicleInput} />
+              <ValidatedField>
+                <input name="plate" dir="auto" maxLength={32} defaultValue={vehicle?.plate ?? ""} className={vehicleInput} />
+              </ValidatedField>
             </label>
             <label className="block text-sm font-semibold">
               {t("modelYear")}
-              <input name="modelYear" type="number" inputMode="numeric" min={1886} max={2100} defaultValue={vehicle?.modelYear ?? ""} className={vehicleInput} />
+              <ValidatedField>
+                <input name="modelYear" type="number" inputMode="numeric" min={1886} max={2100} defaultValue={vehicle?.modelYear ?? ""} className={vehicleInput} />
+              </ValidatedField>
             </label>
             {!vehicle && (
               <label className="block text-sm font-semibold sm:col-span-2">
                 {t("currentMileage")}
-                <input name="currentMileage" type="number" inputMode="numeric" min={0} max={maximumMileage} defaultValue={0} required className={vehicleInput} />
+                <ValidatedField>
+                  <input name="currentMileage" type="number" inputMode="numeric" min={0} max={maximumMileage} defaultValue={0} required className={vehicleInput} />
+                </ValidatedField>
               </label>
             )}
           </section>
@@ -139,6 +148,6 @@ export function VehicleForm({ vehicle, canUploadPhoto }: { vehicle?: Vehicle; ca
           {t(savedId ? "continueWithoutPhoto" : "cancelVehicleEdit")}
         </Link>}
       </div>
-    </form>
+    </ValidatedForm>
   );
 }

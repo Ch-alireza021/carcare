@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -40,14 +41,16 @@ export function DocumentUpload({ endpoint }: { endpoint: string }) {
   }
 
   return (
-    <form className="space-y-2" onSubmit={upload}>
+    <ValidatedForm className="space-y-2" onSubmit={upload}>
       <label className="block text-sm">{t("file")}
-        <input name="file" type="file" required accept="image/png,image/jpeg,image/webp,application/pdf" className="mt-1 block max-w-full" />
+        <ValidatedField>
+          <input name="file" type="file" required accept="image/png,image/jpeg,image/webp,application/pdf" className="mt-1 block max-w-full" />
+        </ValidatedField>
       </label>
       <button disabled={status === "saving"} className="min-h-11 rounded-lg bg-slate-100 px-4 font-semibold">
         {status === "saving" ? ui("saving") : t("upload")}
       </button>
       {(status === "invalid" || status === "failed") && <p role="alert">{status === "invalid" ? t("invalidFile") : ui(status)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ValidatedField, ValidatedForm } from "@/components/validated-form";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
@@ -82,9 +83,11 @@ export function RepairForm({ vehicleId, today, repair }: {
   }
 
   return (
-    <form className="space-y-4" aria-label={t(repair ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
+    <ValidatedForm className="space-y-4" aria-label={t(repair ? "edit" : "add")} aria-busy={feedback === "saving"} onSubmit={submit}>
       <label className="block text-sm">{t("title")}
-        <input name="title" defaultValue={repair?.title} maxLength={120} required className={inputClass} />
+        <ValidatedField>
+          <input name="title" defaultValue={repair?.title} maxLength={120} required pattern={String.raw`.*\S.*`} className={inputClass} />
+        </ValidatedField>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">{t("status")}
@@ -100,12 +103,16 @@ export function RepairForm({ vehicleId, today, repair }: {
         {status === "completed" && <DateField label={t("completedOn")} name="completedOn"
           defaultValue={repair?.completedOn ?? today} min={openedOn || undefined} required className={inputClass} />}
         <label className="block text-sm">{t("cost")}
-          <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
-            defaultValue={repair?.amountRials ?? ""} className={inputClass} />
+          <ValidatedField>
+            <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
+              defaultValue={repair?.amountRials ?? ""} className={inputClass} />
+          </ValidatedField>
         </label>
       </div>
       <label className="block text-sm">{t("description")}
-        <textarea name="description" rows={3} maxLength={2000} defaultValue={repair?.description} className={inputClass} />
+        <ValidatedField>
+          <textarea name="description" rows={3} maxLength={2000} defaultValue={repair?.description} className={inputClass} />
+        </ValidatedField>
       </label>
       <div className="flex flex-wrap gap-3">
         <button disabled={feedback === "saving"} className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold">
@@ -114,6 +121,6 @@ export function RepairForm({ vehicleId, today, repair }: {
         {repair && <button type="button" disabled={feedback === "saving"} onClick={remove} className="min-h-11 px-2 text-sm font-semibold text-red-800">{t("delete")}</button>}
       </div>
       {feedback && feedback !== "saving" && <p role="alert">{ui(feedback)}</p>}
-    </form>
+    </ValidatedForm>
   );
 }

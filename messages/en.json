@@ -1,4 +1,13 @@
 {
+  "formValidation": {
+    "required": "Please complete this field.",
+    "email": "Enter a valid email address.",
+    "invalid": "Enter a value in the correct format.",
+    "tooShort": "Enter at least {count} characters.",
+    "tooLong": "Enter no more than {count} characters.",
+    "minimum": "Enter a value of {limit} or higher.",
+    "maximum": "Enter a value of {limit} or lower."
+  },
   "landing": {
     "title": "Keep your car’s records in one place",
     "description": "Track repairs and mileage, see what your car costs, and know when service or insurance is due.",
