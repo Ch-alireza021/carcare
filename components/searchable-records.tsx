@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { recordsPerPage } from "@/lib/list-pagination";
@@ -22,7 +22,7 @@ export async function SearchableRecords<T>({ records, search = {}, scope, label,
   category?: { label: string; options: RecordFilterOption[]; values: (record: T) => readonly string[] };
   children: (records: readonly T[]) => ReactNode;
 }) {
-  const [t, format] = await Promise.all([getTranslations("recordList"), getFormatter()]);
+  const t = await getTranslations("recordList");
   const key = (name: string) => scope ? `${scope}${name[0].toUpperCase()}${name.slice(1)}` : name;
   const queryKey = key("q");
   const pageKey = key("page");
@@ -55,15 +55,11 @@ export async function SearchableRecords<T>({ records, search = {}, scope, label,
     for (const value of Array.isArray(values) ? values : [values]) retained.append(key, value);
   }
 
-  function pageHref(target: number) {
-    const params = new URLSearchParams(retained);
-    if (query) params.set(queryKey, query);
-    if (from) params.set(fromKey, from);
-    if (to) params.set(toKey, to);
-    if (selected) params.set(categoryKey, selected);
-    if (target > 1) params.set(pageKey, String(target));
-    return `?${params}`;
-  }
+  const params = new URLSearchParams(retained);
+  if (query) params.set(queryKey, query);
+  if (from) params.set(fromKey, from);
+  if (to) params.set(toKey, to);
+  if (selected) params.set(categoryKey, selected);
 
   if (!records.length && !hasFilters) return empty;
 
@@ -77,9 +73,7 @@ export async function SearchableRecords<T>({ records, search = {}, scope, label,
       </RecordFilterPanel>
       {matches.length ? children(matches.slice(start, start + recordsPerPage)) :
         <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-700">{t("noMatches")}</p>}
-      <ListPagination label={t("pagination")} status={t("page", { page: format.number(page), total: format.number(pages) })}
-        previous={page > 1 ? { href: pageHref(page - 1), label: t("previous") } : undefined}
-        next={page < pages ? { href: pageHref(page + 1), label: t("next") } : undefined} />
+      <ListPagination page={page} total={pages} navigation={{ query: params.toString(), pageKey }} />
     </div>
   );
 }

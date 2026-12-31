@@ -135,9 +135,7 @@ export function MechanicMap({ points, catalog, tiles, attribution, initialDestin
             </li>
           ))}
         </ul>
-        <ListPagination label={list("pagination")} status={list("page", { page: format.number(page), total: format.number(pages) })}
-          previous={page > 1 ? { onClick: () => setPage(page - 1), label: list("previous") } : undefined}
-          next={page < pages ? { onClick: () => setPage(page + 1), label: list("next") } : undefined} />
+        <ListPagination page={page} total={pages} navigation={{ onPageChange: setPage }} />
       </section>
     </div>
   );

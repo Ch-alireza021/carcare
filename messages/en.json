@@ -9,6 +9,11 @@
     "noMatches": "No records match these filters.",
     "pagination": "Record pages",
     "page": "Page {page} of {total}",
+    "pageNumber": "Page {page}",
+    "goToPage": "Go to page",
+    "pageInput": "Page",
+    "go": "Go",
+    "invalidPage": "Enter a page number from 1 to {total}.",
     "previous": "Previous page",
     "next": "Next page"
   },

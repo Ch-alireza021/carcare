@@ -9,6 +9,11 @@
     "noMatches": "موردی مطابق این فیلترها پیدا نشد.",
     "pagination": "صفحه‌بندی سوابق",
     "page": "صفحهٔ {page} از {total}",
+    "pageNumber": "صفحهٔ {page}",
+    "goToPage": "رفتن به صفحه",
+    "pageInput": "صفحه",
+    "go": "برو",
+    "invalidPage": "شمارهٔ صفحه را بین ۱ و {total} وارد کنید.",
     "previous": "صفحهٔ قبل",
     "next": "صفحهٔ بعد"
   },

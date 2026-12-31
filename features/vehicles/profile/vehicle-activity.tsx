@@ -6,7 +6,7 @@ import { RecordFilterForm } from "@/components/record-filter-form";
 import { Link } from "@/i18n/navigation";
 import { readPreferences } from "@/features/settings/server/preferences";
 import { listVehicleActivity } from "../server/activity";
-import { activityKinds, activityPageSize, type ActivityFilters } from "./activity-filters";
+import { activityKinds, type ActivityFilters } from "./activity-filters";
 import { vehicleSectionPath } from "./sections";
 
 const icons = { odometer: Gauge, repairs: Wrench, maintenance: CalendarDays };
@@ -14,7 +14,7 @@ const icons = { odometer: Gauge, repairs: Wrench, maintenance: CalendarDays };
 export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
   userId: string; vehicleId: string; locale: "fa" | "en"; filters: ActivityFilters;
 }) {
-  const [ui, t, events, preferences] = await Promise.all([
+  const [ui, t, { events, page, pages }, preferences] = await Promise.all([
     getTranslations("ui"), getTranslations("activity"),
     listVehicleActivity(userId, vehicleId, filters), readPreferences(userId, locale),
   ]);
@@ -22,14 +22,11 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
     dateStyle: "medium", calendar: preferences.calendar === "jalali" ? "persian" : "gregory", timeZone: "UTC",
   });
   const number = new Intl.NumberFormat(locale);
-  const { page, ...values } = filters;
+  const { q, from, to, kind } = filters;
+  const values = { q, from, to, kind };
   const hasFilters = Object.values(values).some(Boolean);
 
-  function pageHref(target: number) {
-    const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
-    if (target > 1) query.set("page", String(target));
-    return `?${query}#vehicle-activity`;
-  }
+  const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString();
 
   return (
     <section id="vehicle-activity" aria-labelledby="vehicle-activity-title"
@@ -49,11 +46,11 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
       </RecordFilterPanel>
       {!events.length ? (
         <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600">
-          {hasFilters || page > 1 ? t("noMatches") : ui("noVehicleActivity")}
+          {hasFilters ? t("noMatches") : ui("noVehicleActivity")}
         </p>
       ) : (
         <ol className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
-          {events.slice(0, activityPageSize).map((event) => {
+          {events.map((event) => {
             const Icon = icons[event.kind];
             const title = event.kind === "odometer" ? `${number.format(Number(event.en))} ${ui("km")}` : event[locale];
             return (
@@ -79,9 +76,7 @@ export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
           })}
         </ol>
       )}
-      <ListPagination label={t("pagination")} status={t("page", { page: number.format(page) })}
-        previous={page > 1 ? { href: pageHref(page - 1), label: t("previous") } : undefined}
-        next={events.length > activityPageSize ? { href: pageHref(page + 1), label: t("next") } : undefined} />
+      <ListPagination label={t("pagination")} page={page} total={pages} navigation={{ query, anchor: "vehicle-activity" }} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
 import { ownedRepairs } from "@/features/repairs/server/repairs";
 import { getDatabase } from "@/server/db";
@@ -45,13 +45,7 @@ export async function listVehicleActivity(userId: string, vehicleId: string, fil
 
   const activity = unionAll(odometer, repairs, maintenance).as("activity");
   const normalized = sql<string>`translate(lower(${filters.q}), ${localizedCharacters}, ${normalizedCharacters})`;
-  return db.select({
-    id: activity.id,
-    day: sql<string>`to_char(${activity.day}, 'YYYY-MM-DD')`,
-    kind: activity.kind,
-    en: activity.en,
-    fa: activity.fa,
-  }).from(activity).where(and(
+  const scope = and(
     filters.from ? gte(activity.day, filters.from) : undefined,
     filters.to ? lte(activity.day, filters.to) : undefined,
     filters.kind ? eq(activity.kind, filters.kind) : undefined,
@@ -61,6 +55,17 @@ export async function listVehicleActivity(userId: string, vehicleId: string, fil
       or (${activity.kind} = 'odometer' and strpos(${activity.en}, translate(${normalized}, ',٬', '')) > 0
         and translate(${normalized}, ',٬', '') ~ '^[0-9]+$')
     )` : undefined,
-  )).orderBy(desc(activity.day), activity.kind, desc(activity.id))
-    .limit(activityPageSize + 1).offset((filters.page - 1) * activityPageSize);
+  );
+  const [{ total }] = await db.select({ total: count() }).from(activity).where(scope);
+  const pages = Math.max(1, Math.ceil(total / activityPageSize));
+  const page = Math.min(filters.page, pages);
+  const events = total ? await db.select({
+    id: activity.id,
+    day: sql<string>`to_char(${activity.day}, 'YYYY-MM-DD')`,
+    kind: activity.kind,
+    en: activity.en,
+    fa: activity.fa,
+  }).from(activity).where(scope).orderBy(desc(activity.day), activity.kind, desc(activity.id))
+    .limit(activityPageSize).offset((page - 1) * activityPageSize) : [];
+  return { events, page, pages };
 }

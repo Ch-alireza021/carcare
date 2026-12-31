@@ -105,7 +105,17 @@ test("service history searches across pages and resets pagination", async ({ pag
   await page.goto(`/fa/vehicles/${vehicle}/maintenance`);
   const history = page.getByRole("region", { name: "تاریخچهٔ سرویس" });
   await expect(history.getByRole("article")).toHaveCount(10);
-  await history.getByRole("link", { name: "صفحهٔ بعد" }).click();
+  const pagination = history.getByRole("navigation", { name: "صفحه‌بندی سوابق" });
+  await expect(pagination.getByText("صفحهٔ ۱ از ۲")).toBeVisible();
+  await pagination.getByRole("link", { name: "صفحهٔ ۲", exact: true }).click();
+  await expect(history.getByRole("article")).toHaveCount(2);
+  const jump = pagination.getByLabel("رفتن به صفحه");
+  await jump.fill("۳");
+  await expect(jump).toHaveValue("۲");
+  await jump.fill("۱");
+  await jump.press("Enter");
+  await expect(history.getByRole("article")).toHaveCount(10);
+  await pagination.getByRole("link", { name: "صفحهٔ بعد" }).click();
   await expect(history.getByRole("article")).toHaveCount(2);
   const search = history.getByRole("searchbox", { name: "جست‌وجوی سوابق" });
   const filters = history.locator("summary").getByText("فیلتر سوابق", { exact: true });

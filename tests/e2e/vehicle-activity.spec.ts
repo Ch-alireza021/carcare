@@ -21,7 +21,8 @@ test("vehicle activity searches older records and filters an inclusive date rang
 
   await page.goto(`/en/vehicles/${vehicle}`);
   const activity = page.getByRole("region", { name: "Vehicle activity" });
-  await expect(activity.getByRole("listitem")).toHaveCount(10);
+  await expect(activity.locator("ol > li")).toHaveCount(10);
+  await expect(activity.getByText("Page 1 of 2")).toBeVisible();
   await expect(activity.getByText("Starter replacement")).toHaveCount(0);
   await activity.getByRole("link", { name: "Next page" }).click();
   await expect(activity.getByText("Starter replacement")).toBeVisible();
@@ -34,7 +35,7 @@ test("vehicle activity searches older records and filters an inclusive date rang
   await activity.getByLabel("To date").fill("2025-03-21");
   await page.evaluate(() => { document.documentElement.dataset.activityNavigation = "same-document"; });
   await activity.getByRole("button", { name: "Apply filters" }).click();
-  await expect(activity.getByRole("listitem")).toHaveCount(1);
+  await expect(activity.locator("ol > li")).toHaveCount(1);
   await expect(activity.getByText("Starter replacement")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-activity-navigation", "same-document");
   await expect(activity.getByLabel("Search activity")).toBeHidden();
@@ -55,6 +56,6 @@ test("vehicle activity searches older records and filters an inclusive date rang
   await persianActivity.getByLabel("از تاریخ", { exact: true }).fill("۱۴۰۴/۱/۱");
   await persianActivity.getByLabel("تا تاریخ", { exact: true }).fill("۱۴۰۴/۱/۱");
   await persianActivity.getByRole("button", { name: "اعمال فیلترها" }).click();
-  await expect(persianActivity.getByRole("listitem")).toHaveCount(1);
+  await expect(persianActivity.locator("ol > li")).toHaveCount(1);
   await expect(persianActivity.getByText("Starter replacement")).toBeVisible();
 });
