@@ -84,3 +84,45 @@ test("records oil, filters and a custom service together in Persian", async ({ p
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
 });
+
+test("service history searches across pages and resets pagination", async ({ page, baseURL }) => {
+  const origin = baseURL!;
+  await registerDriver(page.request, origin);
+  const vehicle = await createTestVehicle(page.request, origin);
+  const endpoint = `/api/vehicles/${vehicle}/maintenance`;
+  for (let index = 0; index < 12; index++) {
+    const response = await page.request.post(endpoint, {
+      headers: { origin },
+      data: {
+        typeIds: [], customName: index === 0 ? "Rare service" : `Routine service ${index}`,
+        performedOn: `2025-01-${String(index + 1).padStart(2, "0")}`, mileage: 10200,
+        intervalDays: null, intervalKm: null, scheduleMode: "keep", notes: "",
+      },
+    });
+    expect(response.status()).toBe(201);
+  }
+
+  await page.goto(`/fa/vehicles/${vehicle}/maintenance`);
+  const history = page.getByRole("region", { name: "تاریخچهٔ سرویس" });
+  await expect(history.getByRole("article")).toHaveCount(10);
+  await history.getByRole("link", { name: "صفحهٔ بعد" }).click();
+  await expect(history.getByRole("article")).toHaveCount(2);
+  const search = history.getByRole("searchbox", { name: "جست‌وجوی سوابق" });
+  const filters = history.locator("summary").getByText("فیلتر سوابق", { exact: true });
+  await expect(search).toBeHidden();
+  await filters.click();
+  await search.fill("Rare ۱۰٬۲۰۰");
+  await history.getByLabel("از تاریخ", { exact: true }).fill("۱۴۰۳/۱۰/۱۲");
+  await history.getByLabel("تا تاریخ", { exact: true }).fill("۱۴۰۳/۱۰/۱۲");
+  await history.getByRole("combobox", { name: "نوع سرویس", exact: true }).selectOption("other");
+  await search.press("Enter");
+  await expect(history.getByRole("article")).toHaveCount(1);
+  await expect(history.getByRole("heading", { name: "Rare service" })).toBeVisible();
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(page).toHaveURL(/from=2025-01-01/);
+  await expect(page).toHaveURL(/to=2025-01-01/);
+  await expect(search).toBeHidden();
+  await filters.click();
+  await history.getByRole("link", { name: "پاک کردن فیلترها" }).click();
+  await expect(history.getByRole("article")).toHaveCount(10);
+});

@@ -19,7 +19,7 @@ export function readVehicleParts(userId: string, vehicleId: string) {
     .innerJoin(spareParts, and(eq(spareParts.id, vehicleParts.sparePartId), eq(spareParts.userId, userId), isNull(spareParts.deletedAt)))
     .leftJoin(repairOrders, and(eq(repairOrders.id, vehicleParts.repairOrderId), ownedRepairs(userId, vehicleId)))
     .where(and(activeVehicles(userId), ownedParts(userId, vehicleId)))
-    .orderBy(desc(vehicleParts.createdAt));
+    .orderBy(desc(vehicleParts.createdAt), desc(vehicleParts.id));
 }
 
 export function saveVehiclePart(userId: string, vehicleId: string, input: PartValues, id?: string) {

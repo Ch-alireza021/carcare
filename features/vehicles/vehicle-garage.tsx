@@ -1,3 +1,4 @@
+import { SearchableRecords, type ListSearch } from "@/components/searchable-records";
 import { ArrowDownRight, CarFront, Gauge, Plus } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { PageHeading } from "@/components/page-heading";
@@ -5,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { listVehicles } from "./server/vehicles";
 import { VehicleCover } from "./vehicle-cover";
 
-export async function VehicleGarage({ vehicles }: { vehicles: Awaited<ReturnType<typeof listVehicles>> }) {
+export async function VehicleGarage({ vehicles, search }: { search?: ListSearch; vehicles: Awaited<ReturnType<typeof listVehicles>> }) {
   const [nav, t, format] = await Promise.all([getTranslations("nav"), getTranslations("ui"), getFormatter()]);
   return (
     <div className="space-y-6">
@@ -23,29 +24,31 @@ export async function VehicleGarage({ vehicles }: { vehicles: Awaited<ReturnType
           <AddVehicle label={t("addVehicle")} />
         </section>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
-          {vehicles.map((vehicle) => (
-            <li key={vehicle.id} className="min-w-0">
-              <Link href={`/vehicles/${vehicle.id}`} aria-label={vehicle.name}
-                className="block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-orange-400 hover:shadow-md motion-reduce:transition-none">
-                <VehicleCover {...vehicle} />
-                <div className="space-y-4 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="break-words text-xl font-bold"><bdi>{vehicle.name}</bdi></h2>
-                      <p className="mt-1 break-words text-sm text-slate-600"><bdi>{vehicle.make} {vehicle.model}</bdi></p>
+        <SearchableRecords records={vehicles} search={search} day={(vehicle) => vehicle.createdAt.toISOString().slice(0, 10)} keywords={(record) => [record.name, record.make, record.model, record.plate, record.modelYear, record.currentMileage]} empty={null}>
+          {(visible) => <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            {visible.map((vehicle) => (
+              <li key={vehicle.id} className="min-w-0">
+                <Link href={`/vehicles/${vehicle.id}`} aria-label={vehicle.name}
+                  className="block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-orange-400 hover:shadow-md motion-reduce:transition-none">
+                  <VehicleCover {...vehicle} />
+                  <div className="space-y-4 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="break-words text-xl font-bold"><bdi>{vehicle.name}</bdi></h2>
+                        <p className="mt-1 break-words text-sm text-slate-600"><bdi>{vehicle.make} {vehicle.model}</bdi></p>
+                      </div>
+                      <ArrowDownRight aria-hidden="true" className="shrink-0 text-orange-800 rtl:-scale-x-100" size={20} />
                     </div>
-                    <ArrowDownRight aria-hidden="true" className="shrink-0 text-orange-800 rtl:-scale-x-100" size={20} />
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
+                      <span className="inline-flex items-center gap-2"><Gauge aria-hidden="true" size={16} /> {format.number(vehicle.currentMileage)} {t("km")}</span>
+                      {vehicle.plate && <bdi className="max-w-full break-all rounded-md bg-slate-100 px-2 py-1 font-medium">{vehicle.plate}</bdi>}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
-                    <span className="inline-flex items-center gap-2"><Gauge aria-hidden="true" size={16} /> {format.number(vehicle.currentMileage)} {t("km")}</span>
-                    {vehicle.plate && <bdi className="max-w-full break-all rounded-md bg-slate-100 px-2 py-1 font-medium">{vehicle.plate}</bdi>}
-                  </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>}
+        </SearchableRecords>
       )}
     </div>
   );

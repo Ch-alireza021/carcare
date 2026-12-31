@@ -1,3 +1,4 @@
+import type { ListSearch } from "@/components/searchable-records";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
@@ -17,8 +18,8 @@ import { VehicleOverview } from "./vehicle-overview";
 import { VehicleActivity } from "./vehicle-activity";
 import type { ActivityFilters } from "./activity-filters";
 
-export async function VehicleProfile({ id, locale, section, activityFilters }: {
-  id: string; locale: string; section: VehicleSection; activityFilters?: ActivityFilters;
+export async function VehicleProfile({ id, locale, section, activityFilters, search }: {
+  id: string; locale: string; section: VehicleSection; activityFilters?: ActivityFilters; search?: ListSearch;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/${locale}/login`);
@@ -44,11 +45,11 @@ export async function VehicleProfile({ id, locale, section, activityFilters }: {
           {activityFilters && <VehicleActivity userId={user.id} vehicleId={id} locale={locale === "en" ? "en" : "fa"} filters={activityFilters} />}
         </>
       )}
-      {section === "odometer" && <OdometerHistory userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />}
-      {section === "repairs" && <VehicleRepairs userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
-      {section === "maintenance" && <VehicleMaintenance userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
-      {section === "parts" && <VehicleParts userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
-      {section === "documents" && <VehicleDocuments userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
+      {section === "odometer" && <OdometerHistory search={search} userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />}
+      {section === "repairs" && <VehicleRepairs search={search} userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
+      {section === "maintenance" && <VehicleMaintenance search={search} userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
+      {section === "parts" && <VehicleParts search={search} userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} />}
+      {section === "documents" && <VehicleDocuments search={search} userId={user.id} vehicleId={id} allowFiles={allowFiles} />}
     </div>
   );
 }

@@ -16,7 +16,7 @@ export async function readMaintenance(userId: string, vehicleId: string) {
       mileage: maintenanceRecords.mileage, notes: maintenanceRecords.notes, customName: maintenanceRecords.customName,
     }).from(maintenanceRecords).innerJoin(vehicles, eq(vehicles.id, maintenanceRecords.vehicleId))
       .where(and(activeVehicles(userId), eq(maintenanceRecords.userId, userId), eq(maintenanceRecords.vehicleId, vehicleId), isNull(maintenanceRecords.deletedAt)))
-      .orderBy(desc(maintenanceRecords.performedOn), desc(maintenanceRecords.createdAt)),
+      .orderBy(desc(maintenanceRecords.performedOn), desc(maintenanceRecords.createdAt), desc(maintenanceRecords.id)),
     db.select({
       id: maintenanceSchedules.id, typeId: maintenanceSchedules.typeId, dueOn: serviceReminders.dueOn,
       dueMileage: serviceReminders.dueMileage,
