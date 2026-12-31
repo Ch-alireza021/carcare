@@ -99,8 +99,9 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await title.fill(repairTitle);
   await expect(title).not.toHaveAttribute("aria-invalid");
   const openedOn = form.getByLabel("تاریخ شروع", { exact: true });
-  await openedOn.fill("۱۴۰۴/۱۲/۳۰");
-  await expect(openedOn).toHaveJSProperty("validationMessage", "تاریخ شمسی معتبری وارد کنید، مثلاً ۱۴۰۵/۰۱/۰۱.");
+  const initialDate = await openedOn.inputValue();
+  await openedOn.pressSequentially("1404/12/30");
+  await expect(openedOn).toHaveValue(initialDate);
   await openedOn.evaluate((input) => input.scrollIntoView({ block: "end" }));
   const trigger = form.getByRole("button", { name: "باز کردن تقویم برای تاریخ شروع" });
   await trigger.scrollIntoViewIfNeeded();
@@ -115,19 +116,24 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await expect(calendar).toHaveCSS("position", "fixed");
   await expect(calendar).toBeInViewport({ ratio: 0.99 });
   expect(await layout()).toEqual(before);
-  await calendar.getByLabel("سال", { exact: true }).fill("۱۴۰۴");
-  await calendar.getByLabel("ماه", { exact: true }).selectOption({ label: "فروردین" });
+  await calendar.getByRole("button", { name: "سال", exact: true }).click();
+  await calendar.getByRole("button", { name: "۱۴۰۴", exact: true }).click();
+  await calendar.getByRole("button", { name: "ماه", exact: true }).click();
+  await calendar.getByRole("button", { name: "فروردین", exact: true }).click();
   await calendar.getByRole("button", { name: "۱ فروردین ۱۴۰۴", exact: true }).click();
   await expect(openedOn).toHaveValue("۱۴۰۴/۱/۱");
   await form.getByRole("combobox", { name: /وضعیت/ }).selectOption("completed");
   const completedOn = form.getByLabel("تاریخ پایان", { exact: true });
-  await completedOn.fill("۱۴۰۳/۱۲/۳۰");
-  await expect(completedOn).toHaveJSProperty("validationMessage", "این تاریخ باید ۱۴۰۴/۱/۱ یا بعد از آن باشد.");
+  await expect(completedOn).toHaveAttribute("aria-readonly", "true");
   await form.getByRole("button", { name: "باز کردن تقویم برای تاریخ پایان" }).click();
-  await calendar.getByRole("button", { name: "ماه قبل" }).click();
+  await calendar.getByRole("button", { name: "سال", exact: true }).click();
+  await calendar.getByRole("button", { name: "۱۴۰۳", exact: true }).click();
+  await calendar.getByRole("button", { name: "ماه", exact: true }).click();
+  await calendar.getByRole("button", { name: "اسفند", exact: true }).click();
   await expect(calendar.getByRole("button", { name: "۳۰ اسفند ۱۴۰۳" })).toBeDisabled();
   await calendar.getByRole("button", { name: "ماه بعد" }).click();
-  await calendar.getByLabel("ماه", { exact: true }).selectOption({ label: "اردیبهشت" });
+  await calendar.getByRole("button", { name: "ماه", exact: true }).click();
+  await calendar.getByRole("button", { name: "اردیبهشت", exact: true }).click();
   await calendar.getByRole("button", { name: "۱ اردیبهشت ۱۴۰۴", exact: true }).click();
   await page.route(endpoint, async (route) => {
     try {

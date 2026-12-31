@@ -50,17 +50,6 @@ export function persianDateText(iso: string) {
   return [year, month, day].map((number) => persianDigits.format(number)).join("/");
 }
 
-export function parsePersianDate(text: string) {
-  const parts = /^(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(asciiDateDigits(text.trim()));
-  if (!parts) return "";
-  const [, y, m, d] = parts;
-  const year = Number(y), month = Number(m), day = Number(d);
-  if (year < 1 || year > 9378 || month < 1 || month > 12 || day < 1 || day > 31) return "";
-  const date = new Date(persianMonthStart(year, month).getTime() + (day - 1) * dayMs);
-  const result = persianDateParts(date);
-  return result.year === year && result.month === month && result.day === day ? isoCalendarDay(date) : "";
-}
-
 export function persianMonthDays(year: number, month: number) {
   const start = persianMonthStart(year, month);
   const end = month === 12 ? persianMonthStart(year + 1, 1) : persianMonthStart(year, month + 1);

@@ -1,3 +1,4 @@
+import { pickCalendarDay } from "./calendar-fixture";
 import { expect, test } from "@playwright/test";
 import { createTestVehicle, registerDriver } from "./vehicle-fixture";
 
@@ -122,8 +123,8 @@ test("service history searches across pages and resets pagination", async ({ pag
   await expect(search).toBeHidden();
   await filters.click();
   await search.fill("Rare ۱۰٬۲۰۰");
-  await history.getByLabel("از تاریخ", { exact: true }).fill("۱۴۰۳/۱۰/۱۲");
-  await history.getByLabel("تا تاریخ", { exact: true }).fill("۱۴۰۳/۱۰/۱۲");
+  await pickCalendarDay(page, history.getByLabel("از تاریخ", { exact: true }), 1403, 10, 12);
+  await pickCalendarDay(page, history.getByLabel("تا تاریخ", { exact: true }), 1403, 10, 12);
   await history.getByRole("combobox", { name: "نوع سرویس", exact: true }).selectOption("other");
   await search.press("Enter");
   await expect(history.getByRole("article")).toHaveCount(1);
