@@ -15,9 +15,10 @@ import { ProfileNavigation } from "./profile-navigation";
 import type { VehicleSection } from "./sections";
 import { VehicleOverview } from "./vehicle-overview";
 import { VehicleActivity } from "./vehicle-activity";
+import type { ActivityFilters } from "./activity-filters";
 
-export async function VehicleProfile({ id, locale, section }: {
-  id: string; locale: string; section: VehicleSection;
+export async function VehicleProfile({ id, locale, section, activityFilters }: {
+  id: string; locale: string; section: VehicleSection; activityFilters?: ActivityFilters;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/${locale}/login`);
@@ -40,7 +41,7 @@ export async function VehicleProfile({ id, locale, section }: {
       {section === "overview" && (
         <>
           <VehicleOverview vehicle={vehicle} allowFiles={allowFiles} />
-          <VehicleActivity userId={user.id} vehicleId={id} locale={locale === "en" ? "en" : "fa"} />
+          {activityFilters && <VehicleActivity userId={user.id} vehicleId={id} locale={locale === "en" ? "en" : "fa"} filters={activityFilters} />}
         </>
       )}
       {section === "odometer" && <OdometerHistory userId={user.id} vehicleId={id} mileage={vehicle.currentMileage} locale={locale === "en" ? "en" : "fa"} />}

@@ -1,63 +1,93 @@
+import { ArrowUpRight, CalendarDays, ChevronDown, Gauge, History, Search, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { and, desc, eq, isNull } from "drizzle-orm";
 import { Link } from "@/i18n/navigation";
 import { readPreferences } from "@/features/settings/server/preferences";
-import { ownedRepairs } from "@/features/repairs/server/repairs";
-import { getDatabase } from "@/server/db";
-import { maintenanceRecords, maintenanceTypes, repairOrders, vehicleOdometerLogs, vehicles } from "@/server/db/schema";
-import { activeVehicles } from "../server/vehicles";
+import { listVehicleActivity } from "../server/activity";
+import { ActivityFilterForm } from "./activity-filter-form";
+import { activityPageSize, type ActivityFilters } from "./activity-filters";
 import { vehicleSectionPath } from "./sections";
 
-async function readActivity(userId: string, vehicleId: string) {
-  const db = getDatabase();
-  const owned = and(activeVehicles(userId), eq(vehicles.id, vehicleId));
-  const [odo, repair, service] = await Promise.all([
-    db.select({ id: vehicleOdometerLogs.id, mileage: vehicleOdometerLogs.mileage, at: vehicleOdometerLogs.recordedAt })
-      .from(vehicleOdometerLogs).innerJoin(vehicles, eq(vehicles.id, vehicleOdometerLogs.vehicleId))
-      .where(and(owned, eq(vehicleOdometerLogs.userId, userId))).orderBy(desc(vehicleOdometerLogs.recordedAt)).limit(8),
-    db.select({ id: repairOrders.id, title: repairOrders.title, day: repairOrders.openedOn })
-      .from(repairOrders).innerJoin(vehicles, eq(vehicles.id, repairOrders.vehicleId))
-      .where(and(owned, ownedRepairs(userId, vehicleId))).orderBy(desc(repairOrders.openedOn), desc(repairOrders.createdAt)).limit(8),
-    db.select({ id: maintenanceRecords.id, day: maintenanceRecords.performedOn, en: maintenanceTypes.nameEn, fa: maintenanceTypes.nameFa })
-      .from(maintenanceRecords).innerJoin(vehicles, eq(vehicles.id, maintenanceRecords.vehicleId))
-      .innerJoin(maintenanceTypes, eq(maintenanceTypes.id, maintenanceRecords.typeId))
-      .where(and(owned, eq(maintenanceRecords.userId, userId), isNull(maintenanceRecords.deletedAt)))
-      .orderBy(desc(maintenanceRecords.performedOn), desc(maintenanceRecords.createdAt)).limit(8),
-  ]);
+const icons = { odometer: Gauge, repairs: Wrench, maintenance: CalendarDays };
+const pageLinkClass = "inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50";
 
-  return [
-    ...odo.map((event) => ({ ...event, section: "odometer" as const, day: event.at.toISOString().slice(0, 10) })),
-    ...repair.map((event) => ({ ...event, section: "repairs" as const })),
-    ...service.map((event) => ({ ...event, section: "maintenance" as const })),
-  ].sort((first, second) => second.day.localeCompare(first.day)).slice(0, 8);
-}
-
-export async function VehicleActivity({ userId, vehicleId, locale }: { userId: string; vehicleId: string; locale: "fa" | "en" }) {
-  const [t, nav, events, preferences] = await Promise.all([
-    getTranslations("ui"), getTranslations("nav"), readActivity(userId, vehicleId), readPreferences(userId, locale),
+export async function VehicleActivity({ userId, vehicleId, locale, filters }: {
+  userId: string; vehicleId: string; locale: "fa" | "en"; filters: ActivityFilters;
+}) {
+  const [ui, t, events, preferences] = await Promise.all([
+    getTranslations("ui"), getTranslations("activity"),
+    listVehicleActivity(userId, vehicleId, filters), readPreferences(userId, locale),
   ]);
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium", calendar: preferences.calendar === "jalali" ? "persian" : "gregory", timeZone: "UTC",
   });
   const number = new Intl.NumberFormat(locale);
+  const path = vehicleSectionPath(vehicleId, "overview");
+  const { page, ...values } = filters;
+  const hasFilters = Object.values(values).some(Boolean);
+
+  function pageHref(target: number) {
+    const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
+    if (target > 1) query.set("page", String(target));
+    const search = query.toString();
+    return `${path}${search ? `?${search}` : ""}#vehicle-activity`;
+  }
 
   return (
-    <section aria-label={t("vehicleActivity")} className="space-y-3 rounded-xl bg-white p-5">
-      <h2 className="font-bold">{t("vehicleActivity")}</h2>
-      {!events.length && <p className="text-sm text-slate-600">{t("noVehicleActivity")}</p>}
-      <ol className="divide-y divide-slate-200">
-        {events.map((event) => (
-          <li key={event.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-sm">
-            <Link href={vehicleSectionPath(vehicleId, event.section)} className="underline underline-offset-2">
-              {event.section === "odometer" ? t("mileageHistory") : nav(event.section)}
-              {" · "}
-              {event.section === "odometer" ? `${number.format(event.mileage)} ${t("km")}`
-                : event.section === "repairs" ? event.title : event[locale]}
-            </Link>
-            <time dateTime={event.day} className="text-slate-600">{date.format(new Date(`${event.day}T00:00:00Z`))}</time>
-          </li>
-        ))}
-      </ol>
+    <section id="vehicle-activity" aria-labelledby="vehicle-activity-title"
+      className="scroll-mt-4 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-900">
+          <History size={21} aria-hidden="true" />
+        </span>
+        <h2 id="vehicle-activity-title" className="text-lg font-bold">{ui("vehicleActivity")}</h2>
+      </div>
+      <details open={hasFilters} className="group/filters rounded-xl border border-slate-200 bg-slate-50">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+          <Search size={17} aria-hidden="true" />
+          <span className="flex-1">{t("filters")}</span>
+          <ChevronDown size={17} aria-hidden="true" className="group-open/filters:rotate-180" />
+        </summary>
+        <ActivityFilterForm key={JSON.stringify(values)} filters={filters} path={path} />
+      </details>
+      {!events.length ? (
+        <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600">
+          {hasFilters || page > 1 ? t("noMatches") : ui("noVehicleActivity")}
+        </p>
+      ) : (
+        <ol className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
+          {events.slice(0, activityPageSize).map((event) => {
+            const Icon = icons[event.kind];
+            const title = event.kind === "odometer" ? `${number.format(Number(event.en))} ${ui("km")}` : event[locale];
+            return (
+              <li key={`${event.kind}-${event.id}`}>
+                <Link href={vehicleSectionPath(vehicleId, event.kind)}
+                  className="group flex items-center gap-3 px-3 py-3 hover:bg-slate-50 focus-visible:outline-offset-[-3px] sm:px-4">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-700">
+                    <Icon size={17} aria-hidden="true" />
+                  </span>
+                  <div className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-slate-600">{t(event.kind)}</p>
+                      <p className="break-words text-sm font-semibold group-hover:underline"><bdi>{title}</bdi></p>
+                    </div>
+                    <time dateTime={event.day} className="text-xs text-slate-600 sm:text-sm">
+                      {date.format(new Date(`${event.day}T00:00:00Z`))}
+                    </time>
+                  </div>
+                  <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-slate-600 rtl:-scale-x-100" />
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {(page > 1 || events.length > activityPageSize) && (
+        <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-2">
+          {page > 1 && <Link href={pageHref(page - 1)} className={pageLinkClass}>{t("previous")}</Link>}
+          <span className="px-2 text-sm text-slate-600">{t("page", { page: number.format(page) })}</span>
+          {events.length > activityPageSize && <Link href={pageHref(page + 1)} className={pageLinkClass}>{t("next")}</Link>}
+        </nav>
+      )}
     </section>
   );
 }

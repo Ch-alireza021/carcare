@@ -1,4 +1,23 @@
 {
+  "activity": {
+    "filters": "Activity filters",
+    "search": "Search activity",
+    "searchPlaceholder": "Repair title, service name, or odometer reading",
+    "type": "Activity type",
+    "allTypes": "All activities",
+    "from": "From date",
+    "to": "To date",
+    "apply": "Apply filters",
+    "clear": "Clear filters",
+    "odometer": "Odometer",
+    "repairs": "Repair",
+    "maintenance": "Maintenance",
+    "noMatches": "No activity matches these filters.",
+    "pagination": "Activity pages",
+    "page": "Page {page}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "formValidation": {
     "required": "Please complete this field.",
     "email": "Enter a valid email address.",
