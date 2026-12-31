@@ -74,7 +74,7 @@ test("Persian repair messages follow the actual result of saving and deleting", 
     try {
       await expect(form.getByRole("button", { name: "در حال ذخیره…" })).toBeDisabled();
       await expect(toast).toHaveText("در حال ذخیره…");
-      await expect(toastContainer).toHaveClass(/\bbg-blue-950\b/);
+      await expect(toastContainer).toHaveClass(/\bbg-blue-100\b/);
     } finally {
       await route.fulfill({ status: 503, json: { error: "unavailable" } });
     }
@@ -82,7 +82,7 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await save.click();
   await expect(form.getByRole("alert")).toHaveText("خطایی رخ داد. دوباره تلاش کنید.");
   await expect(toast).toHaveText("خطایی رخ داد. دوباره تلاش کنید.");
-  await expect(toastContainer).toHaveClass(/\bbg-red-950\b/);
+  await expect(toastContainer).toHaveClass(/\bbg-red-100\b/);
   await expect(title).toHaveValue(repairTitle);
   const card = page.getByRole("article").filter({ hasText: repairTitle });
   await expect(card).toHaveCount(0);
@@ -90,7 +90,7 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await save.click();
   await expect(toast).toHaveText("ذخیره شد");
   await expect(toastContainer).toHaveCSS("position", "fixed");
-  await expect(toastContainer).toHaveClass(/\bbg-emerald-950\b/);
+  await expect(toastContainer).toHaveClass(/\bbg-emerald-100\b/);
   await expect(form.getByText("ذخیره شد", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "بستن پیام" }).click();
   await expect(toast).toHaveCount(0);
