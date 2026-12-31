@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
 import { maximumMileage } from "@/features/vehicles/validation";
 import { maintenanceSchema } from "./validation";
@@ -93,10 +94,8 @@ export function MaintenanceForm({ vehicleId, today, mileage, types, record }: {
         </select>
       </label>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">{t("performedOn")}
-          <input required name="performedOn" type="date" min="1900-01-01" max="2199-12-31"
-            defaultValue={record?.performedOn ?? today} className={input} />
-        </label>
+        <DateField label={t("performedOn")} name="performedOn" required min="1900-01-01" max="2199-12-31"
+          defaultValue={record?.performedOn ?? today} className={input} />
         <label className="block text-sm">{t("serviceMileage")}
           <input name="mileage" type="number" min={0} max={maximumMileage} defaultValue={record ? record.mileage ?? "" : mileage} className={input} />
         </label>

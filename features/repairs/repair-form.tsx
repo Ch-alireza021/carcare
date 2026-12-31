@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useActionToast } from "@/components/action-toast";
+import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
 import { repairSchema, repairStatuses, type RepairValues } from "./validation";
 
@@ -16,6 +17,7 @@ export function RepairForm({ vehicleId, today, repair }: {
   const router = useRouter();
   const notify = useActionToast();
   const [status, setStatus] = useState<RepairValues["status"]>(repair?.status ?? "new");
+  const [openedOn, setOpenedOn] = useState(repair?.openedOn ?? today);
   const [feedback, setFeedback] = useState<"saving" | "invalid" | "failed">();
   const path = `/api/vehicles/${vehicleId}/repairs${repair ? `/${repair.id}` : ""}`;
 
@@ -49,6 +51,7 @@ export function RepairForm({ vehicleId, today, repair }: {
       if (!repair) {
         form.reset();
         setStatus("new");
+        setOpenedOn(today);
       }
       setFeedback(undefined);
       notify("saved");
@@ -88,12 +91,10 @@ export function RepairForm({ vehicleId, today, repair }: {
             {repairStatuses.map((value) => <option key={value} value={value}>{t(value)}</option>)}
           </select>
         </label>
-        <label className="block text-sm">{t("openedOn")}
-          <input name="openedOn" type="date" defaultValue={repair?.openedOn ?? today} required className={inputClass} />
-        </label>
-        {status === "completed" && <label className="block text-sm">{t("completedOn")}
-          <input name="completedOn" type="date" defaultValue={repair?.completedOn ?? today} required className={inputClass} />
-        </label>}
+        <DateField label={t("openedOn")} name="openedOn" defaultValue={repair?.openedOn ?? today}
+          onDateChange={setOpenedOn} required className={inputClass} />
+        {status === "completed" && <DateField label={t("completedOn")} name="completedOn"
+          defaultValue={repair?.completedOn ?? today} min={openedOn || undefined} required className={inputClass} />}
         <label className="block text-sm">{t("cost")}
           <input name="amountRials" inputMode="numeric" pattern="[0-9]{1,15}" maxLength={15}
             defaultValue={repair?.amountRials ?? ""} className={inputClass} />

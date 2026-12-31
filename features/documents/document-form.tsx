@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { RecordEditor, recordInputClass as input } from "@/components/record-editor";
+import { DateField } from "@/components/date-field";
 import { documentKinds, documentSchema, type DocumentValues } from "./validation";
 
 export function DocumentForm({ vehicleId, document }: { vehicleId: string; document?: DocumentValues & { id: string } }) {
@@ -22,9 +23,7 @@ export function DocumentForm({ vehicleId, document }: { vehicleId: string; docum
             {documentKinds.map((kind) => <option key={kind} value={kind}>{t(kind)}</option>)}
           </select>
         </label>
-        <label className="text-sm">{t("expires")}
-          <input name="expiresOn" type="date" defaultValue={document?.expiresOn ?? ""} className={input} />
-        </label>
+        <DateField label={t("expires")} name="expiresOn" defaultValue={document?.expiresOn ?? ""} className={input} />
       </div>
     </RecordEditor>
   );

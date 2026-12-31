@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { RecordEditor, recordInputClass as input } from "@/components/record-editor";
+import { DateField } from "@/components/date-field";
 import { expenseInputAmount, parseExpenseAmount, type CurrencyDisplay } from "./money";
 import { expenseCategories, expenseSchema, type ExpenseValues } from "./validation";
 
@@ -41,9 +42,7 @@ export function ExpenseForm({ vehicles, today, currency, selectedVehicle, expens
           <input name="amount" inputMode={currency === "toman" ? "decimal" : "numeric"} required maxLength={16}
             defaultValue={expense ? expenseInputAmount(expense.amountRials, currency) : ""} dir="ltr" className={input} />
         </label>
-        <label className="text-sm">{t("occurredOn")}
-          <input name="occurredOn" type="date" defaultValue={expense?.occurredOn ?? today} required className={input} />
-        </label>
+        <DateField label={t("occurredOn")} name="occurredOn" defaultValue={expense?.occurredOn ?? today} required className={input} />
       </div>
       <label className="block text-sm">{t("notes")}
         <textarea name="notes" rows={2} maxLength={2000} defaultValue={expense?.notes ?? ""} className={input} />

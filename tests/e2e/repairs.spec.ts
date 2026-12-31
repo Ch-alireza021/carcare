@@ -70,6 +70,37 @@ test("Persian repair messages follow the actual result of saving and deleting", 
 
   const repairTitle = "تعمیر موتور";
   await title.fill(repairTitle);
+  const openedOn = form.getByLabel("تاریخ شروع", { exact: true });
+  await openedOn.fill("۱۴۰۴/۱۲/۳۰");
+  await expect(openedOn).toHaveJSProperty("validationMessage", "تاریخ شمسی معتبری وارد کنید، مثلاً ۱۴۰۵/۰۱/۰۱.");
+  await openedOn.evaluate((input) => input.scrollIntoView({ block: "end" }));
+  const trigger = form.getByRole("button", { name: "باز کردن تقویم برای تاریخ شروع" });
+  await trigger.scrollIntoViewIfNeeded();
+  const layout = () => page.evaluate(() => ({
+    scroll: window.scrollY,
+    height: document.documentElement.scrollHeight,
+    sidebarTop: document.querySelector("aside")?.getBoundingClientRect().top,
+  }));
+  const before = await layout();
+  await trigger.click();
+  const calendar = page.getByRole("group", { name: "تقویم شمسی" });
+  await expect(calendar).toHaveCSS("position", "fixed");
+  await expect(calendar).toBeInViewport({ ratio: 0.99 });
+  expect(await layout()).toEqual(before);
+  await calendar.getByLabel("سال", { exact: true }).fill("۱۴۰۴");
+  await calendar.getByLabel("ماه", { exact: true }).selectOption({ label: "فروردین" });
+  await calendar.getByRole("button", { name: "۱ فروردین ۱۴۰۴", exact: true }).click();
+  await expect(openedOn).toHaveValue("۱۴۰۴/۱/۱");
+  await form.getByRole("combobox", { name: /وضعیت/ }).selectOption("completed");
+  const completedOn = form.getByLabel("تاریخ پایان", { exact: true });
+  await completedOn.fill("۱۴۰۳/۱۲/۳۰");
+  await expect(completedOn).toHaveJSProperty("validationMessage", "این تاریخ باید ۱۴۰۴/۱/۱ یا بعد از آن باشد.");
+  await form.getByRole("button", { name: "باز کردن تقویم برای تاریخ پایان" }).click();
+  await calendar.getByRole("button", { name: "ماه قبل" }).click();
+  await expect(calendar.getByRole("button", { name: "۳۰ اسفند ۱۴۰۳" })).toBeDisabled();
+  await calendar.getByRole("button", { name: "ماه بعد" }).click();
+  await calendar.getByLabel("ماه", { exact: true }).selectOption({ label: "اردیبهشت" });
+  await calendar.getByRole("button", { name: "۱ اردیبهشت ۱۴۰۴", exact: true }).click();
   await page.route(endpoint, async (route) => {
     try {
       await expect(form.getByRole("button", { name: "در حال ذخیره…" })).toBeDisabled();
@@ -87,7 +118,12 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   const card = page.getByRole("article").filter({ hasText: repairTitle });
   await expect(card).toHaveCount(0);
 
+  const savedRepair = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === endpoint && response.request().method() === "POST");
   await save.click();
+  const response = await savedRepair;
+  expect(response.status()).toBe(201);
+  expect(response.request().postDataJSON()).toMatchObject({ openedOn: "2025-03-21", completedOn: "2025-04-21" });
   await expect(toast).toHaveText("ذخیره شد");
   await expect(toastContainer).toHaveCSS("position", "fixed");
   await expect(toastContainer).toHaveClass(/\bbg-emerald-100\b/);
@@ -98,6 +134,9 @@ test("Persian repair messages follow the actual result of saving and deleting", 
   await page.reload();
   await expect(card).toBeVisible();
   await card.getByText("ویرایش تعمیر", { exact: true }).click();
+  const edit = card.getByRole("form", { name: "ویرایش تعمیر" });
+  await expect(edit.getByLabel("تاریخ شروع", { exact: true })).toHaveValue("۱۴۰۴/۱/۱");
+  await expect(edit.getByLabel("تاریخ پایان", { exact: true })).toHaveValue("۱۴۰۴/۲/۱");
   const remove = card.getByRole("button", { name: "حذف تعمیر" });
   page.once("dialog", async (dialog) => {
     expect(dialog.message()).toBe("این تعمیر حذف شود؟");
